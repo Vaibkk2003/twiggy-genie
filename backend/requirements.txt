@@ -1,0 +1,28 @@
+# Web framework
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30
+
+# Database (PostgreSQL via SQLAlchemy 2 + psycopg 3)
+SQLAlchemy>=2.0,<2.1
+psycopg[binary]>=3.2
+
+# Settings & validation
+pydantic>=2.7
+pydantic-settings>=2.3
+email-validator>=2.1
+
+# Auth: password hashing + signed bearer tokens
+bcrypt>=4.1
+PyJWT>=2.8
+
+# MCP: official Python SDK (Streamable HTTP transport)
+mcp>=1.12
+
+# AI model: Gemini (google-genai SDK, function calling)
+google-genai>=1.0
+
+# HTTP client (agent -> MCP, tests)
+httpx>=0.27
+
+# Tests
+pytest>=8.0
