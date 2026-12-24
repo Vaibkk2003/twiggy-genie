@@ -45,7 +45,11 @@ backend/
     api/               schemas.py, auth.py, eval.py (later: agent.py, orders.py)
   migrations/          001_users_and_catalog.sql …
   tests/               pytest suites per stage
-frontend/              Next.js + TypeScript (Stage 5)
+frontend/              Next.js 16 + TypeScript, client-rendered single page
+  app/                 layout.tsx (fonts), page.tsx (token -> AuthScreen | Workspace), globals.css
+  components/          AuthScreen, Workspace (state + SSE), Chat, ToolTrace, Results, PreviewCard,
+                       CartPanel, OrdersPanel, ProfileMenu
+  lib/                 api.ts (typed REST client + SSE reader), types.ts (mirrors backend schemas)
 eval/                  run_eval.py + results/*.json|md (real runs only)
 data/twiggy_genie_v1/  official dataset, unmodified
 docs/                  DATASET.md, CHECKLIST.md, AI_USAGE_LOG.md
@@ -147,6 +151,17 @@ function-calling loop, streamed), `policy.py` (confirmation gate), `prompts.py` 
    (injection defence; the UI still gets them, flagged), and results from earlier turns are truncated.
 4. Events stream to the browser; the transcript with tool traces and metrics is saved when the stream ends,
    even if the client disconnects.
+
+## Frontend (implemented, Stage 5)
+
+The browser talks only to the backend's REST + SSE endpoints (`NEXT_PUBLIC_API_BASE_URL`); it has no secrets.
+`Workspace` owns the state: messages (built from SSE events, or from the stored transcript after a reload), the
+cart (from `cart` events and `/api/cart`), the pending preview, and orders. The Confirm button sends
+`action: {type: "confirm_order", confirmation_id}` for the preview it shows; previews are cleared when the cart
+changes, so a stale preview can't be confirmed (and the server would reject it anyway). Tool results are shown
+in full to the user, including flagged restaurant text behind a warning; the model never receives that text.
+The bearer token is kept in `localStorage` (simple; the trade-off is exposure to XSS, mitigated by never
+rendering HTML from data: replies go through a tiny Markdown renderer that only emits React elements).
 
 ## Trade-offs (to be expanded)
 

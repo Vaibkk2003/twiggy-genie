@@ -23,3 +23,8 @@ Thumbs.db
 .vscode/
 .idea/
 .neon
+
+# local tooling
+.claude/
+frontend/next-env.d.ts
+*.tsbuildinfo

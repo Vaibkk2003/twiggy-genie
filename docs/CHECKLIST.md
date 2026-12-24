@@ -32,6 +32,11 @@ Legend: ✅ done and tested · 🟡 in progress · ⬜ not started · ❌ failin
 | M5 | Confirmation IDs: expiring, single-use, cart- and address-bound, per-user | ✅ REST + MCP | tests/test_stage2_api.py |
 | M5 | Prompt-injection resistance | ✅ | server flags all 8 injected restaurants (0 false positives); agent never sends descriptions to the model (test_restaurant_text_never_reaches_the_model); live scenario `injection` on R007 passed |
 | M6 | Eval script on ≥25 (target 40) intents, real results | ⬜ | |
-| UI | Chat, streaming, tool traces, cart, preview, confirm, tracking | ⬜ | |
+| UI | Auth: test user (diet/allergens/city/budget), login, signup; profile editor | ✅ | browser test against local API + Neon |
+| UI | Streaming chat, visible tool calls (args/result/ms, blocked calls), restaurant + dish cards | ✅ | browser test: intent 1 via UI |
+| UI | Live cart panel (edit qty, Add from cards), preview card with explicit Confirm, >₹2000 double confirm | ✅ | browser test: ₹2,220 order blocked on 1st yes, placed on 2nd |
+| UI | Order tracking timeline (auto-refresh), cancel with confirm | ✅ | browser test: order #6 cancelled |
+| UI | Flagged restaurant text shown as a warning (hidden by default) | ✅ | browser test: Dosa Junction 7 (R007) |
+| UI | Error/loading states, server wake-up notice, conversation restored on reload, responsive (375px drawer) | ✅ | browser test at desktop + 375×812 |
 | Deploy | Neon + Render + Vercel, verified live URLs | ⬜ | |
 | Docs | README, ARCHITECTURE, AI usage log | 🟡 | drafts |

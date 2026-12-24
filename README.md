@@ -99,6 +99,18 @@ Live scenarios (real Gemini, costs tokens; results are saved to `eval/results/`)
 python scripts\agent_scenarios.py http://localhost:8000
 ```
 
+## Frontend (Next.js)
+
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env.local   # NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+npm run dev                          # http://localhost:3000 (the API must be running)
+```
+
+`npm run build` makes the production build; `npm run typecheck` runs TypeScript. The backend's `CORS_ORIGINS`
+must include the frontend's origin (`http://localhost:3000` locally, the Vercel URL in production).
+
 ## Tests
 
 Tests **drop and recreate tables**, so they need a throwaway database, never your Neon one.
