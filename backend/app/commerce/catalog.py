@@ -15,7 +15,12 @@ from app.models import Address, Dish, Restaurant, User
 # Words that describe the request rather than a dish; matching on them would hide results.
 _STOPWORDS = {"a", "an", "the", "some", "something", "food", "dish", "dishes", "meal", "order",
               "me", "i", "want", "get", "please", "for", "and", "or", "with", "of", "to", "in",
-              "under", "below", "good", "nice", "tasty", "best", "restaurant", "restaurants"}
+              "under", "below", "good", "nice", "tasty", "best", "restaurant", "restaurants",
+              # descriptors handled by filters or the user's profile, never part of dish names:
+              "vegetarian", "veggie", "nonveg", "non", "jain", "eggetarian", "spicy", "hot", "mild",
+              "cheap", "affordable", "quick", "fast", "light", "lunch", "dinner", "breakfast", "snack",
+              "free", "without", "no", "allergic", "allergy", "gluten", "dairy", "peanut", "peanuts",
+              "nuts", "nut", "soy", "shellfish", "lactose", "rupees", "rs", "minutes", "mins", "within"}
 
 
 def _tokens(query: str | None) -> list[str]:

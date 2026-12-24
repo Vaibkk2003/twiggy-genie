@@ -76,8 +76,28 @@ Invoke-RestMethod http://localhost:8000/api/me -Headers @{ Authorization = "Bear
 | POST | `/api/orders` | Bearer | `{confirmation_id, high_value_ack}` → order |
 | GET | `/api/orders`, `/api/orders/{id}` | Bearer | list / track (status derived from elapsed time) |
 | POST | `/api/orders/{id}/cancel` | Bearer | cancel while PLACED / ACCEPTED / PREPARING |
+| POST | `/api/agent/chat` | Bearer | Genie chat, streamed as Server-Sent Events (see below) |
+| GET | `/api/agent/conversations`, `/api/agent/conversations/{id}` | Bearer | own conversations + transcript with tool traces |
 
 Errors from business rules look like `{"error": "UNSAFE_DISH", "message": "...", "details": {...}}`.
+
+## Genie agent
+
+`POST /api/agent/chat` with `{"message": "...", "conversation_id"?: "...", "action"?: {"type": "confirm_order", "confirmation_id": "..."}}`
+returns `text/event-stream`; each `data:` line is one JSON event: `start` (conversation_id), `text` (delta),
+`tool_call`, `tool_result` (ok, data, duration_ms, blocked), `cart`, `preview`, `order`, `done` (metrics: latency,
+tool calls, tokens, cost estimate), `error`.
+
+The agent is Gemini function calling (`GEMINI_MODEL`, default `gemini-3.5-flash-lite`) over **the same 8 MCP
+tools** external clients use: it connects to this server's `/mcp` with the user's own token. It never places an
+order unless the user's latest message confirms the preview it was shown (button `action` or a clear "yes"), and
+orders over Rs 2000 need two confirmations. That gate is code (`backend/app/agent/policy.py`), not prompt text.
+
+Live scenarios (real Gemini, costs tokens; results are saved to `eval/results/`):
+
+```powershell
+python scripts\agent_scenarios.py http://localhost:8000
+```
 
 ## Tests
 

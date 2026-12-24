@@ -7,7 +7,7 @@ Legend: ✅ done and tested · 🟡 in progress · ⬜ not started · ❌ failin
 | 0 | Dataset downloaded and schema mapped | ✅ | docs/DATASET.md |
 | 0 | Python 3.11 venv + backend deps | ✅ | `~/.venvs/twiggy-genie` |
 | 0 | MCP SDK Streamable HTTP smoke test (typed I/O, legacy protocol) | ✅ | Stage 0 smoke test |
-| 0 | Gemini API key | ⬜ | needed from user |
+| 0 | Gemini API key | ✅ | set in backend/.env; gemini-2.5-flash unavailable to new keys, using gemini-3.5-flash-lite |
 | 0 | Neon DATABASE_URL | ✅ | linked via `neon init` (project plain-mouse-90257177, branch production) |
 | M1 | Signup / login | ✅ | tests/test_stage1_api.py (local Postgres 17) |
 | M1 | Addresses, diet (veg/nonveg/jain/eggetarian), allergens, budget | ✅ | tests/test_stage1_api.py |
@@ -23,12 +23,14 @@ Legend: ✅ done and tested · 🟡 in progress · ⬜ not started · ❌ failin
 | M3 | Works in MCP Inspector | ✅ | Inspector 2.20.0 CLI: tools/list (8), tools/call against Neon |
 | M3 | Works in Claude Desktop / Cursor | ⬜ | configs documented, not yet tested (needs deployed URL) |
 | M3 | Per-user isolation over MCP | ✅ | test_users_are_isolated_over_mcp |
-| M4 | Gemini tool-calling agent, multi-turn, clarifying questions | ⬜ | |
-| M4 | Preview before place; explicit confirmation gate | ⬜ | |
+| M4 | Gemini tool-calling agent via our MCP tools, multi-turn, clarifying questions | ✅ | tests/test_stage4_agent.py (scripted model) + scripts/agent_scenarios.py live runs, eval/results/agent_scenarios_*.json |
+| M4 | Edits: "make it two", "replace paneer with something less spicy" | ✅ | live scenario `edits` |
+| M4 | Streaming SSE chat, tool traces, cart/preview/order events, stored conversations | ✅ | test_agent_cannot_place_without_confirmation_then_can_after_yes |
+| M4 | Preview before place; explicit confirmation gate (code, not prompt) | ✅ | policy unit tests + scripted model tries to place without consent → BLOCKED, no order |
 | M5 | Diet/allergen revalidation at add/preview/place | ✅ REST + MCP | tests/test_stage2_api.py |
 | M5 | >₹2000 second confirmation | ✅ REST + MCP | test_high_value_needs_second_confirmation |
 | M5 | Confirmation IDs: expiring, single-use, cart- and address-bound, per-user | ✅ REST + MCP | tests/test_stage2_api.py |
-| M5 | Prompt-injection resistance | 🟡 | server side ✅ (`description_flagged` on all 8 injected restaurants, 0 false positives; no tool can act on text); agent side in Stage 4 |
+| M5 | Prompt-injection resistance | ✅ | server flags all 8 injected restaurants (0 false positives); agent never sends descriptions to the model (test_restaurant_text_never_reaches_the_model); live scenario `injection` on R007 passed |
 | M6 | Eval script on ≥25 (target 40) intents, real results | ⬜ | |
 | UI | Chat, streaming, tool traces, cart, preview, confirm, tracking | ⬜ | |
 | Deploy | Neon + Render + Vercel, verified live URLs | ⬜ | |

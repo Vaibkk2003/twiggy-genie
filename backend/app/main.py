@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.api import auth, commerce, eval as eval_api
+from app.api import agent, auth, commerce, eval as eval_api
 from app.commerce.errors import CommerceError
 from app.config import get_settings
 from app.db import get_engine
@@ -40,6 +40,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(eval_api.router)
     app.include_router(commerce.router)
+    app.include_router(agent.router)
 
     @app.exception_handler(CommerceError)
     async def commerce_error(_: Request, exc: CommerceError) -> JSONResponse:

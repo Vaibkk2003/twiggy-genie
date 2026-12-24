@@ -4,6 +4,9 @@ Safety: the tests drop tables, so they only run when TEST_DATABASE_URL is set an
 different from the DATABASE_URL in backend/.env (your real Neon database).
 """
 import os
+import socket
+import threading
+import time
 
 import pytest
 from dotenv import dotenv_values
@@ -20,6 +23,7 @@ os.environ["DATABASE_URL"] = _test_url  # env vars override backend/.env
 os.environ.setdefault("JWT_SECRET", "test-secret-" + "x" * 40)
 os.environ["EVAL_TOKEN_RATE_LIMIT"] = "100000"  # tests create many users quickly
 
+import uvicorn  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
@@ -28,7 +32,7 @@ from app.main import app  # noqa: E402
 from app.migrate import run_migrations  # noqa: E402
 from app.seed import seed  # noqa: E402
 
-ALL_TABLES = ["orders", "confirmations", "cart_items", "addresses", "users", "dishes",
+ALL_TABLES = ["conversations", "orders", "confirmations", "cart_items", "addresses", "users", "dishes",
               "restaurants", "schema_migrations"]
 
 
@@ -74,3 +78,22 @@ def eval_user(client):
     assert r.status_code == 200, r.text
     data = r.json()
     return data["user"], {"Authorization": f"Bearer {data['access_token']}"}
+
+
+@pytest.fixture(scope="session")
+def base_url(database):
+    """Run the real ASGI app (REST + /mcp) on a free local port for this module."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    for _ in range(100):
+        if server.started:
+            break
+        time.sleep(0.1)
+    assert server.started, "uvicorn did not start"
+    yield f"http://127.0.0.1:{port}"
+    server.should_exit = True
+    thread.join(timeout=10)

@@ -128,3 +128,15 @@ class Order(Base):
     cancel_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
 
     restaurant: Mapped[Restaurant] = relationship()
+
+
+class Conversation(Base):
+    __tablename__ = "conversations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    contents: Mapped[list[dict]] = mapped_column(JSONB, default=list)
+    transcript: Mapped[list[dict]] = mapped_column(JSONB, default=list)
+    state: Mapped[dict] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

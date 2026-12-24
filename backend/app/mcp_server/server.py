@@ -107,7 +107,7 @@ def build_mcp() -> MCPServer:
 
     @mcp.tool(annotations=READ_ONLY)
     async def search_restaurants(
-        query: Annotated[str | None, Field(description="free text matched against dish names, restaurant names and cuisines, e.g. 'paneer', 'biryani'", max_length=100)] = None,
+        query: Annotated[str | None, Field(description="dish or restaurant words only, e.g. 'paneer', 'biryani', 'dosa'. Do NOT put diet, spice, price, time or allergen words here: use the filters (diet and allergens are applied automatically from the profile)", max_length=100)] = None,
         cuisine: Annotated[str | None, Field(description="e.g. South Indian, North Indian, Chinese, Biryani, Street Food, Healthy, Seafood, Desserts", max_length=50)] = None,
         city: Annotated[str | None, Field(description="defaults to the city of the user's default address", max_length=50)] = None,
         veg_only: Annotated[bool, Field(description="only vegetarian dishes")] = False,

@@ -24,13 +24,22 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
 
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     cors_origins: str = "http://localhost:3000"
     public_base_url: str = "http://localhost:8000"
 
     high_value_threshold: int = 2000
     confirmation_ttl_seconds: int = 300
+
+    # Genie agent
+    mcp_internal_url: str = ""          # default: http://127.0.0.1:$PORT/mcp (the agent is an MCP client)
+    gemini_thinking_level: str = "low"  # minimal | low | medium | high ("" = model default)
+    agent_max_steps: int = 10           # model calls per user message
+    gemini_timeout_seconds: int = 90
+    # USD per 1M tokens, for the cost ESTIMATE in metrics/eval (0 = unknown, cost reported as null)
+    gemini_price_input_per_m: float = 0.0
+    gemini_price_output_per_m: float = 0.0
 
     # POST /api/eval/token requests allowed per client IP per minute
     eval_token_rate_limit: int = 60

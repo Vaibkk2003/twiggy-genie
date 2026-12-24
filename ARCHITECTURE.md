@@ -132,6 +132,22 @@ returns as JSON (e.g. 422 `UNSAFE_DISH`) and Stage 3's MCP tools will return as 
 Unknown allergens fail closed. Restaurant text is untrusted (see docs/DATASET.md). Addresses can be
 changed only through the authenticated profile API, never by tool arguments copied from data.
 
+## Genie agent (implemented, Stage 4)
+
+`app/agent/`: `mcp_bridge.py` (MCP client to our own `/mcp`, user's bearer token), `genie.py` (manual Gemini
+function-calling loop, streamed), `policy.py` (confirmation gate), `prompts.py` (system prompt with the profile).
+
+1. `POST /api/agent/chat` loads the user's conversation (Gemini `contents` stored as JSON, thought signatures
+   kept), then `policy.start_turn` records whether this message explicitly confirms the pending preview.
+2. Each model step: tool calls -> `place_order` is checked by `policy.check_place_order` (preview shown in an
+   earlier turn, same confirmation_id, latest message confirmed **that** id, two confirmations if > Rs 2000);
+   blocked calls never reach the server and come back to the model as `BLOCKED_BY_AGENT_POLICY`. Other calls go
+   over MCP, so all server checks (safety, closed, fingerprint, expiry, single use) apply as for any client.
+3. What the model sees of tool results is compacted: restaurant **descriptions are never sent to the model**
+   (injection defence; the UI still gets them, flagged), and results from earlier turns are truncated.
+4. Events stream to the browser; the transcript with tool traces and metrics is saved when the stream ends,
+   even if the client disconnects.
+
 ## Trade-offs (to be expanded)
 
 - The agent calls its own MCP server over HTTP for parity, at the cost of a little latency.

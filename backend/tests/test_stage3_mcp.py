@@ -5,40 +5,14 @@ This is the same path an external client (MCP Inspector, Claude Desktop via a br
 import asyncio
 import contextlib
 import json
-import socket
-import threading
-import time
 
 import httpx
-import pytest
-import uvicorn
 
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import create_mcp_http_client, streamable_http_client
 
-from app.main import app
-
 REQUIRED_TOOLS = ["search_restaurants", "get_menu", "add_to_cart", "view_cart",
                   "preview_order", "place_order", "track_order", "cancel_order"]
-
-
-@pytest.fixture(scope="module")
-def base_url(database):
-    """Run the real ASGI app (REST + /mcp) on a free local port for this module."""
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    for _ in range(100):
-        if server.started:
-            break
-        time.sleep(0.1)
-    assert server.started, "uvicorn did not start"
-    yield f"http://127.0.0.1:{port}"
-    server.should_exit = True
-    thread.join(timeout=10)
 
 
 def new_token(base_url: str, **profile) -> str:
