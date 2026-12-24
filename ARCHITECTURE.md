@@ -58,8 +58,14 @@ docs/                  DATASET.md, CHECKLIST.md, AI_USAGE_LOG.md
 `restaurants`(id 'R001', name, city, cuisine, description, lat, lng, rating, open_hours, is_open, price_band)
 `dishes`(id 'D0001', restaurant_id, name, veg_type, jain_friendly, spice_level, allergens text[], price, prep_minutes, rating)
 `cart_items`(user_id, dish_id, quantity): a cart holds dishes from one restaurant
-`confirmations`(id, user_id, cart_fingerprint, total, requires_high_value_ack, expires_at, used_at)
-`orders`(id, user_id, restaurant_id, address snapshot, items snapshot jsonb, total, eta_minutes, placed_at, cancelled_at)
+`confirmations`(id, user_id, cart_fingerprint, address_id, total, requires_high_value_ack, expires_at, used_at)
+`orders`(id, user_id, restaurant_id, confirmation_id UNIQUE, items jsonb snapshot, delivery_address jsonb snapshot,
+total, prep/travel/eta minutes, placed_at, cancelled_at)
+
+**Stage 2 (implemented):** `migrations/002_commerce.sql`. Orders store *snapshots* of items and address, so later
+price or address edits never rewrite history. `confirmations.address_id` is `ON DELETE SET NULL`, not CASCADE,
+because placed orders reference their confirmation. A confirmation with a NULL address is unusable.
+Pricing: total = sum of dish price × quantity. No delivery fee or tax, so budgets compare directly with the total.
 
 Money is stored as integer rupees (the dataset prices are integers).
 
@@ -86,17 +92,27 @@ Addresses must lie within 60 km of a served city's centre. Without coordinates t
 ## Order lifecycle
 
 Status is derived from elapsed time since `placed_at`, which is deterministic and needs no background worker:
-PLACED (0–1 min) → ACCEPTED (1–2) → PREPARING (until prep time) → OUT_FOR_DELIVERY (until ETA) → DELIVERED.
+PLACED [0,1) → ACCEPTED [1,3) → PREPARING [3, 3+prep) → OUT_FOR_DELIVERY [3+prep, eta) → DELIVERED (minutes).
 Cancellation is allowed only while PLACED/ACCEPTED/PREPARING. A cancelled order stays CANCELLED.
+Time comes from `commerce/clock.py`, which tests can freeze or fast-forward.
+
+**Open/closed:** the dataset's `is_open` flag is authoritative (as its README instructs). `open_hours` is shown but
+not enforced, so results don't depend on the grader's time of day.
 
 ## ETA
 
-`eta = max(prep_minutes in cart) + pickup buffer + haversine(restaurant, address) / avg city speed`.
-Constants are documented in `commerce/eta.py`.
+`eta = 3 (handling) + max(prep_minutes in cart) + ceil(haversine_km × 2.5 min/km)` (about 24 km/h).
+Delivery radius is 15 km, and the restaurant must be in the address's city. Every v1 restaurant is ≤12.1 km from its
+city centre. Constants live in `commerce/eta.py`.
 
 ## Safety design (summary)
 
 Diet and allergen filters run in SQL **and** in `commerce/safety.py`, at add-to-cart, preview and place.
+`safety.py` layers: (1) diet vs veg_type/jain_friendly, (2) declared allergens, (3) name keywords
+(paneer→dairy, prawn→shellfish, chicken→nonveg…; a test proves this agrees with all 3,000 dishes, so it only
+protects against bad future data), (4) allergens outside the dataset's 7-value vocabulary make every dish
+unverifiable, so the system fails closed. All refusals are `CommerceError(code, message, details)`, which REST
+returns as JSON (e.g. 422 `UNSAFE_DISH`) and Stage 3's MCP tools will return as tool errors.
 Unknown allergens fail closed. Restaurant text is untrusted (see docs/DATASET.md). Addresses can be
 changed only through the authenticated profile API, never by tool arguments copied from data.
 

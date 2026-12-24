@@ -2,11 +2,13 @@
 
     uvicorn app.main:app --reload        (run from the backend/ folder)
 """
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.api import auth, eval as eval_api
+from app.api import auth, commerce, eval as eval_api
+from app.commerce.errors import CommerceError
 from app.config import get_settings
 from app.db import get_engine
 
@@ -26,6 +28,12 @@ def create_app() -> FastAPI:
 
     app.include_router(auth.router)
     app.include_router(eval_api.router)
+    app.include_router(commerce.router)
+
+    @app.exception_handler(CommerceError)
+    async def commerce_error(_: Request, exc: CommerceError) -> JSONResponse:
+        # Business-rule refusals: stable code + message (+ details), e.g. 422 UNSAFE_DISH
+        return JSONResponse(status_code=exc.http_status, content=exc.to_dict())
 
     @app.get("/health", tags=["meta"])
     def health() -> dict:

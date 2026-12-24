@@ -13,13 +13,13 @@ from sqlalchemy.orm import Session
 
 from app.api.schemas import EvalTokenIn, TokenOut, UserOut
 from app.auth.security import create_access_token
+from app.config import get_settings
 from app.db import get_db
 from app.users import add_address, create_user
 
 router = APIRouter(prefix="/api/eval", tags=["eval"])
 
-RATE_LIMIT = 60          # tokens ...
-RATE_WINDOW_SECONDS = 60  # ... per minute per IP
+RATE_WINDOW_SECONDS = 60  # limit = settings.eval_token_rate_limit per window per IP
 _hits: dict[str, deque[float]] = {}
 _lock = threading.Lock()
 
@@ -36,7 +36,7 @@ def _rate_limit(request: Request) -> None:
         q = _hits.setdefault(ip, deque())
         while q and now - q[0] > RATE_WINDOW_SECONDS:
             q.popleft()
-        if len(q) >= RATE_LIMIT:
+        if len(q) >= get_settings().eval_token_rate_limit:
             raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "too many eval tokens; slow down")
         q.append(now)
 

@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     high_value_threshold: int = 2000
     confirmation_ttl_seconds: int = 300
 
+    # POST /api/eval/token requests allowed per client IP per minute
+    eval_token_rate_limit: int = 60
+
     @field_validator("database_url")
     @classmethod
     def normalize_db_url(cls, v: str) -> str:

@@ -67,6 +67,17 @@ Invoke-RestMethod http://localhost:8000/api/me -Headers @{ Authorization = "Bear
 | GET/POST | `/api/me/addresses` | Bearer | list / add address (one default per user) |
 | PATCH/DELETE | `/api/me/addresses/{id}` | Bearer | edit / remove own address |
 | GET | `/health` | – | API + database check |
+| GET | `/api/restaurants` | Bearer | search: `query, cuisine, city, veg_only, max_price, min_rating, min_spice, max_spice, max_eta_minutes, include_closed, limit` |
+| GET | `/api/restaurants/{id}/menu` | Bearer | full menu with `safe_for_you` per dish |
+| GET / DELETE | `/api/cart` | Bearer | view / empty cart |
+| POST | `/api/cart/items` | Bearer | `{dish_id, quantity, set_quantity, replace_cart}` (`set_quantity` with 0 removes) |
+| DELETE | `/api/cart/items/{dish_id}` | Bearer | remove a line |
+| POST | `/api/orders/preview` | Bearer | validates cart → `confirmation_id` (5 min, single use) |
+| POST | `/api/orders` | Bearer | `{confirmation_id, high_value_ack}` → order |
+| GET | `/api/orders`, `/api/orders/{id}` | Bearer | list / track (status derived from elapsed time) |
+| POST | `/api/orders/{id}/cancel` | Bearer | cancel while PLACED / ACCEPTED / PREPARING |
+
+Errors from business rules look like `{"error": "UNSAFE_DISH", "message": "...", "details": {...}}`.
 
 ## Tests
 
@@ -81,6 +92,12 @@ docker run -d --name twiggy-pg-test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=twi
 cd backend
 $env:TEST_DATABASE_URL = "postgresql+psycopg://postgres:test@localhost:55432/twiggy_test"
 python -m pytest
+```
+
+## Smoke test a running API
+
+```powershell
+python scripts\smoke_api.py http://localhost:8000
 ```
 
 MCP connection and deployment sections are added in later stages.

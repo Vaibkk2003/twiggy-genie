@@ -18,6 +18,7 @@ if _test_url == dotenv_values(BACKEND_DIR / ".env").get("DATABASE_URL"):
 
 os.environ["DATABASE_URL"] = _test_url  # env vars override backend/.env
 os.environ.setdefault("JWT_SECRET", "test-secret-" + "x" * 40)
+os.environ["EVAL_TOKEN_RATE_LIMIT"] = "100000"  # tests create many users quickly
 
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
@@ -27,7 +28,8 @@ from app.main import app  # noqa: E402
 from app.migrate import run_migrations  # noqa: E402
 from app.seed import seed  # noqa: E402
 
-ALL_TABLES = ["addresses", "users", "dishes", "restaurants", "schema_migrations"]
+ALL_TABLES = ["orders", "confirmations", "cart_items", "addresses", "users", "dishes",
+              "restaurants", "schema_migrations"]
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -39,6 +41,25 @@ def database():
     run_migrations(engine)
     seed(engine)
     yield engine
+
+
+@pytest.fixture(autouse=True)
+def real_clock():
+    """Every test starts (and ends) on real time; tests may freeze it with clock.set_now."""
+    from app.commerce import clock
+    clock.set_now(None)
+    yield
+    clock.set_now(None)
+
+
+@pytest.fixture
+def make_user(client):
+    """Factory: make_user(diet=..., allergens=[...], city=..., budget=...) -> auth headers."""
+    def _make(**profile):
+        r = client.post("/api/eval/token", json=profile)
+        assert r.status_code == 200, r.text
+        return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    return _make
 
 
 @pytest.fixture
