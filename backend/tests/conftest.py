@@ -1,0 +1,55 @@
+"""Test setup: point the app at a THROWAWAY database, rebuild it, seed it.
+
+Safety: the tests drop tables, so they only run when TEST_DATABASE_URL is set and is
+different from the DATABASE_URL in backend/.env (your real Neon database).
+"""
+import os
+
+import pytest
+from dotenv import dotenv_values
+
+from app.config import BACKEND_DIR
+
+_test_url = os.environ.get("TEST_DATABASE_URL")
+if not _test_url:
+    pytest.exit("Set TEST_DATABASE_URL to a disposable Postgres database (see README).", 2)
+if _test_url == dotenv_values(BACKEND_DIR / ".env").get("DATABASE_URL"):
+    pytest.exit("TEST_DATABASE_URL must not be your real DATABASE_URL.", 2)
+
+os.environ["DATABASE_URL"] = _test_url  # env vars override backend/.env
+os.environ.setdefault("JWT_SECRET", "test-secret-" + "x" * 40)
+
+from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+
+from app.db import get_engine  # noqa: E402
+from app.main import app  # noqa: E402
+from app.migrate import run_migrations  # noqa: E402
+from app.seed import seed  # noqa: E402
+
+ALL_TABLES = ["addresses", "users", "dishes", "restaurants", "schema_migrations"]
+
+
+@pytest.fixture(scope="session", autouse=True)
+def database():
+    engine = get_engine()
+    with engine.begin() as conn:
+        for t in ALL_TABLES:
+            conn.execute(text(f"DROP TABLE IF EXISTS {t} CASCADE"))
+    run_migrations(engine)
+    seed(engine)
+    yield engine
+
+
+@pytest.fixture
+def client() -> TestClient:
+    return TestClient(app)
+
+
+@pytest.fixture
+def eval_user(client):
+    """A fresh user + auth header, via the public eval endpoint."""
+    r = client.post("/api/eval/token", json={"diet": "veg", "allergens": ["peanut"], "city": "Pune"})
+    assert r.status_code == 200, r.text
+    data = r.json()
+    return data["user"], {"Authorization": f"Bearer {data['access_token']}"}

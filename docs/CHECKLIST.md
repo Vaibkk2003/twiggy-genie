@@ -8,10 +8,12 @@ Legend: ✅ done and tested · 🟡 in progress · ⬜ not started · ❌ failin
 | 0 | Python 3.11 venv + backend deps | ✅ | `~/.venvs/twiggy-genie` |
 | 0 | MCP SDK Streamable HTTP smoke test (typed I/O, legacy protocol) | ✅ | Stage 0 smoke test |
 | 0 | Gemini API key | ⬜ | needed from user |
-| 0 | Neon DATABASE_URL | ⬜ | needed from user |
-| M1 | Signup / login | ⬜ | |
-| M1 | Addresses, diet (veg/nonveg/jain/eggetarian), allergens, budget | ⬜ | |
-| M1 | POST /api/eval/token | ⬜ | |
+| 0 | Neon DATABASE_URL | ⬜ | `backend/.env` created with generated JWT_SECRET; Neon URL still to paste |
+| M1 | Signup / login | ✅ | tests/test_stage1_api.py (local Postgres 17) |
+| M1 | Addresses, diet (veg/nonveg/jain/eggetarian), allergens, budget | ✅ | tests/test_stage1_api.py |
+| M1 | POST /api/eval/token | ✅ | tests + live curl against local uvicorn |
+| M1 | Bearer auth on protected routes; per-user address isolation | ✅ | tests/test_stage1_api.py |
+| 1 | Migrations + idempotent seed (120 restaurants / 3,000 dishes) | ✅ local · ⬜ Neon | tests; Neon run pending URL |
 | M2 | Search + filters (cuisine, veg, price, rating) | ⬜ | |
 | M2 | Menus | ⬜ | |
 | M2 | ETA (prep + distance) | ⬜ | |

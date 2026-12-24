@@ -33,14 +33,17 @@ backend/
     main.py            FastAPI app, CORS, mounts /mcp, lifespan
     config.py          settings from env vars (pydantic-settings)
     db.py              SQLAlchemy engine/session
+    domain.py          diet/allergen/city vocabulary + normalisation (no DB code)
     models.py          ORM tables
+    users.py           user/address logic shared by signup and eval-token
+    migrate.py         applies migrations/*.sql once each (python -m app.migrate)
+    seed.py            imports data/twiggy_genie_v1/*.json (python -m app.seed)
     auth/              security.py (bcrypt, JWT), deps.py (current user)
     commerce/          search.py, menu.py, cart.py, orders.py, safety.py, eta.py, schemas.py
     mcp_server/        server.py: the 8 tools + bearer-token verifier
     agent/             genie.py (Gemini loop), prompts.py, mcp_bridge.py
-    api/               auth.py, eval.py, agent.py, orders.py
-  migrations/          001_init.sql …
-  scripts/seed.py      imports data/twiggy_genie_v1/*.json
+    api/               schemas.py, auth.py, eval.py (later: agent.py, orders.py)
+  migrations/          001_users_and_catalog.sql …
   tests/               pytest suites per stage
 frontend/              Next.js + TypeScript (Stage 5)
 eval/                  run_eval.py + results/*.json|md (real runs only)
@@ -59,6 +62,15 @@ docs/                  DATASET.md, CHECKLIST.md, AI_USAGE_LOG.md
 `orders`(id, user_id, restaurant_id, address snapshot, items snapshot jsonb, total, eta_minutes, placed_at, cancelled_at)
 
 Money is stored as integer rupees (the dataset prices are integers).
+
+**Stage 1 (implemented):** `users`, `addresses`, `restaurants`, `dishes` in `migrations/001_users_and_catalog.sql`.
+CHECK constraints enforce the diet vocabulary, veg_type values, spice 0–5, positive prices, and
+"jain ⇒ veg". A partial unique index allows one default address per user.
+
+**Auth (implemented):** bcrypt (cost 12) password hashes; HS256 JWT bearer tokens with `sub`, `exp`, `iat`,
+`jti` and `typ`, verified with a pinned algorithm list (rejects `alg: none`). Login returns the same 401 for an
+unknown email and a wrong password, and runs bcrypt in both cases so timing doesn't leak which emails exist.
+Addresses must lie within 60 km of a served city's centre. Without coordinates they default to the centre.
 
 ## Confirmation flow (M5)
 

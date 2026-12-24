@@ -9,6 +9,7 @@ psycopg[binary]>=3.2
 # Settings & validation
 pydantic>=2.7
 pydantic-settings>=2.3
+python-dotenv>=1.0
 email-validator>=2.1
 
 # Auth: password hashing + signed bearer tokens
