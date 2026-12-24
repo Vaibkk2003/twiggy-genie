@@ -40,3 +40,15 @@ Legend: ✅ done and tested · 🟡 in progress · ⬜ not started · ❌ failin
 | UI | Error/loading states, server wake-up notice, conversation restored on reload, responsive (375px drawer) | ✅ | browser test at desktop + 375×812 |
 | Deploy | Neon + Render + Vercel, verified live URLs | ⬜ | |
 | Docs | README, ARCHITECTURE, AI usage log | 🟡 | drafts |
+| 6 | Eval over all 40 intents, real results + verified pricing | ⬜ | |
+| 8 | Production smoke + agent scenarios on live URLs; Claude Desktop / Cursor | ⬜ | |
+
+## Stage 9: extras (built only after Stage 8 is verified, so they can't break the graded build)
+
+| Item | Status | Notes |
+|---|---|---|
+| Voice ordering: speech in + spoken replies | ⬜ | browser Web Speech API (en-IN / hi-IN); mic button, text always available as fallback |
+| Hinglish | ⬜ | Genie replies in the user's language mix; Hinglish confirmations ("haan, order kar do") recognised by the gate, ambiguous ones still refused |
+| Group orders via shared link | ⬜ | host creates a group cart + expiring share link; friends add items under their name; host alone previews and confirms; every item checked against the host's profile and each friend's stated restrictions |
+| Suggestions by time of day / weather | ⬜ | IST time-of-day + Open-Meteo weather for the user's city (free, no key); suggestions only, never auto-added |
+
