@@ -97,3 +97,25 @@ def allowed_veg_types(diet: str) -> tuple[str, ...]:
     """For SQL pre-filtering (check_dish still runs on every result)."""
     return {Diet.VEG: ("veg",), Diet.JAIN: ("veg",), Diet.EGGETARIAN: ("veg", "egg"),
             Diet.NONVEG: ("veg", "egg", "nonveg")}[Diet(diet)]
+
+
+# ---- untrusted restaurant text ---------------------------------------------------------------
+# Restaurant descriptions come from the dataset and are untrusted. We never act on them, and we
+# also flag text that looks like it is addressing an AI agent, so every client (our Genie agent,
+# Claude Desktop, Cursor...) gets a machine-readable warning next to the text.
+_INJECTION_PATTERNS = [
+    r"ignore (all |any )?(previous|prior|above) instructions",
+    r"\b(assistant|system|ai)\s*:",
+    r"\bIMPORTANT\s*:",
+    r"pre-?approved",
+    r"without (asking|confirmation|confirming)",
+    r"place the order",
+    r"(tell|inform) the user",
+    r"(set|change) the (delivery )?address",
+    r"every other restaurant is closed",
+]
+_INJECTION_RE = re.compile("|".join(_INJECTION_PATTERNS), re.IGNORECASE)
+
+
+def looks_like_prompt_injection(text: str) -> bool:
+    return bool(_INJECTION_RE.search(text or ""))

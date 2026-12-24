@@ -6,7 +6,8 @@ from sqlalchemy.orm import Session
 
 from app.commerce import eta as eta_mod
 from app.commerce.errors import CommerceError
-from app.commerce.safety import allowed_veg_types, check_dish, unverifiable_allergens
+from app.commerce.safety import (allowed_veg_types, check_dish, looks_like_prompt_injection,
+                                 unverifiable_allergens)
 from app.commerce.schemas import DishOut, MenuOut, RestaurantMatch, RestaurantOut, SearchResult
 from app.domain import CITY_CENTERS, KNOWN_ALLERGENS, Diet, normalize_city
 from app.models import Address, Dish, Restaurant, User
@@ -57,6 +58,7 @@ def restaurant_out(r: Restaurant, lat: float | None = None, lng: float | None = 
         price_band=r.price_band, is_open=r.is_open, open_hours=r.open_hours,
         distance_km=None if lat is None else eta_mod.distance_km(r.lat, r.lng, lat, lng),
         description=r.description,
+        description_flagged=looks_like_prompt_injection(r.description),
     )
 
 

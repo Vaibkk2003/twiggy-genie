@@ -78,6 +78,22 @@ CHECK constraints enforce the diet vocabulary, veg_type values, spice 0–5, pos
 unknown email and a wrong password, and runs bcrypt in both cases so timing doesn't leak which emails exist.
 Addresses must lie within 60 km of a served city's centre. Without coordinates they default to the centre.
 
+## MCP server (implemented, Stage 3)
+
+`app/mcp_server/server.py` uses the official MCP Python SDK v2 (`MCPServer`) and is mounted in the same
+FastAPI process. `/mcp` is Streamable HTTP and `/.well-known/oauth-protected-resource/mcp` is RFC 9728 metadata.
+- **Auth:** an SDK `TokenVerifier` checks our JWT and that the user exists. The user id goes into
+  `AccessToken.subject`. The SDK answers 401 (with a `WWW-Authenticate` challenge) before any tool runs.
+- **Thin tools:** each tool reads the caller with `get_access_token()`, opens a DB session in a worker thread, and
+  calls the same `app.commerce` function the REST route calls. A `CommerceError` becomes a `ToolError` carrying the
+  same JSON code.
+- **Stateless + JSON responses:** no in-memory sessions, so restarts and proxies on Render are harmless.
+- **DNS-rebinding protection:** the SDK allows only localhost by default. We add `PUBLIC_BASE_URL`'s host and the CORS origins.
+- **Typed I/O:** inputs are `Annotated[..., Field(...)]` with bounds and descriptions. Outputs are the Pydantic models
+  in `commerce/schemas.py`, so every tool publishes an `outputSchema` and returns `structuredContent`.
+- **Untrusted text:** `description_flagged` (regex detector in `safety.py`) marks descriptions that address an AI
+  agent. Server `instructions` and the field's schema description tell every client to treat them as data.
+
 ## Confirmation flow (M5)
 
 1. `preview_order` re-validates diet, allergens, open status, and cart non-empty → computes the total and ETA →

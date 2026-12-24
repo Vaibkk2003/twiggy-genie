@@ -19,14 +19,16 @@ Legend: ✅ done and tested · 🟡 in progress · ⬜ not started · ❌ failin
 | M2 | ETA (handling + prep + haversine travel) | ✅ | tests/test_stage2_units.py |
 | M2 | Cart, order, track, cancel; closed restaurants refused | ✅ | tests + scripts/smoke_api.py on Neon |
 | M2 | Lifecycle PLACED→…→DELIVERED (elapsed-time) | ✅ | unit + clock-controlled API tests |
-| M3 | 8 MCP tools, typed schemas, bearer auth, /mcp | ⬜ | |
-| M3 | Works in MCP Inspector / Claude Desktop | ⬜ | |
+| M3 | 8 MCP tools, typed input+output schemas, bearer auth, Streamable HTTP /mcp | ✅ | tests/test_stage3_mcp.py (official client, live uvicorn) |
+| M3 | Works in MCP Inspector | ✅ | Inspector 2.20.0 CLI: tools/list (8), tools/call against Neon |
+| M3 | Works in Claude Desktop / Cursor | ⬜ | configs documented, not yet tested (needs deployed URL) |
+| M3 | Per-user isolation over MCP | ✅ | test_users_are_isolated_over_mcp |
 | M4 | Gemini tool-calling agent, multi-turn, clarifying questions | ⬜ | |
 | M4 | Preview before place; explicit confirmation gate | ⬜ | |
-| M5 | Diet/allergen revalidation at add/preview/place | ✅ (REST) · ⬜ via MCP | tests/test_stage2_api.py |
-| M5 | >₹2000 second confirmation | ✅ (REST) · ⬜ via MCP | test_high_value_needs_second_confirmation |
-| M5 | Confirmation IDs: expiring, single-use, cart- and address-bound, per-user | ✅ (REST) · ⬜ via MCP | tests/test_stage2_api.py |
-| M5 | Prompt-injection resistance | ⬜ | |
+| M5 | Diet/allergen revalidation at add/preview/place | ✅ REST + MCP | tests/test_stage2_api.py |
+| M5 | >₹2000 second confirmation | ✅ REST + MCP | test_high_value_needs_second_confirmation |
+| M5 | Confirmation IDs: expiring, single-use, cart- and address-bound, per-user | ✅ REST + MCP | tests/test_stage2_api.py |
+| M5 | Prompt-injection resistance | 🟡 | server side ✅ (`description_flagged` on all 8 injected restaurants, 0 false positives; no tool can act on text); agent side in Stage 4 |
 | M6 | Eval script on ≥25 (target 40) intents, real results | ⬜ | |
 | UI | Chat, streaming, tool traces, cart, preview, confirm, tracking | ⬜ | |
 | Deploy | Neon + Render + Vercel, verified live URLs | ⬜ | |

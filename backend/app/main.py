@@ -2,6 +2,8 @@
 
     uvicorn app.main:app --reload        (run from the backend/ folder)
 """
+import contextlib
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,11 +13,20 @@ from app.api import auth, commerce, eval as eval_api
 from app.commerce.errors import CommerceError
 from app.config import get_settings
 from app.db import get_engine
+from app.mcp_server.server import build_mcp_app
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title="Twiggy Genie API", version="0.1.0")
+    mcp, mcp_app = build_mcp_app()
+
+    @contextlib.asynccontextmanager
+    async def lifespan(_: FastAPI):
+        # A mounted sub-app's own lifespan does not run, so start the MCP session manager here.
+        async with mcp.session_manager.run():
+            yield
+
+    app = FastAPI(title="Twiggy Genie API", version="0.3.0", lifespan=lifespan)
 
     app.add_middleware(
         CORSMiddleware,
@@ -41,6 +52,9 @@ def create_app() -> FastAPI:
             conn.execute(text("SELECT 1"))
         return {"status": "ok", "database": "ok"}
 
+    # MCP server: POST /mcp (Streamable HTTP) + /.well-known/oauth-protected-resource/mcp.
+    # Mounted last at "/" so every /api route above is matched first.
+    app.mount("/", mcp_app)
     return app
 
 

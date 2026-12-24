@@ -100,4 +100,59 @@ python -m pytest
 python scripts\smoke_api.py http://localhost:8000
 ```
 
-MCP connection and deployment sections are added in later stages.
+## MCP server
+
+The same backend serves a remote MCP server at **`/mcp`** (Streamable HTTP, stateless, JSON responses).
+Every request needs `Authorization: Bearer <token>`, using the same token as the REST API. Get one from
+`POST /api/eval/token` (see above) or `/api/auth/login`.
+
+| Tool | Purpose |
+|---|---|
+| `search_restaurants` | search by text, cuisine, veg, price, rating, spice, max ETA; unsafe dishes and closed restaurants excluded |
+| `get_menu` | full menu; each dish has `safe_for_you` + `blocked_reasons` |
+| `add_to_cart` | add, set quantity (`set_quantity`, 0 removes), `replace_cart` |
+| `view_cart` | items, total, ETA, address, budget flag |
+| `preview_order` | re-validates cart → `confirmation_id` (5 min, single use, bound to the cart and address) |
+| `place_order` | `confirmation_id` (+ `high_value_ack` for orders over ₹2,000) |
+| `track_order` | status, timeline, minutes remaining |
+| `cancel_order` | cancel before OUT_FOR_DELIVERY |
+
+Refusals come back as tool errors (`isError: true`) whose text contains the same JSON as REST, e.g.
+`{"error": "UNSAFE_DISH", "message": "...", "details": {...}}`.
+
+### MCP Inspector (verified)
+
+GUI: run the command below, choose **Transport: Streamable HTTP**, **URL** `http://localhost:8000/mcp`,
+and under **Authentication** add the header `Authorization` = `Bearer <token>`, then **Connect**.
+
+```powershell
+npx @modelcontextprotocol/inspector
+```
+
+CLI (no browser):
+
+```powershell
+npx @modelcontextprotocol/inspector --cli http://localhost:8000/mcp --transport http --header "Authorization: Bearer <token>" --method tools/list
+```
+
+### Cursor (`.cursor/mcp.json`, not yet tested)
+
+```json
+{ "mcpServers": { "twiggy-genie": {
+    "url": "https://<your-backend>/mcp",
+    "headers": { "Authorization": "Bearer <token>" } } } }
+```
+
+### Claude Desktop (`claude_desktop_config.json`, via the `mcp-remote` bridge, not yet tested)
+
+```json
+{ "mcpServers": { "twiggy-genie": {
+    "command": "npx",
+    "args": ["mcp-remote", "https://<your-backend>/mcp", "--header", "Authorization:${AUTH_HEADER}"],
+    "env": { "AUTH_HEADER": "Bearer <token>" } } } }
+```
+
+Without a token the server answers `401` with an RFC 9728 `WWW-Authenticate` challenge. Clients that try
+OAuth discovery will find no OAuth authorization server, so always pass the bearer header as shown.
+
+Deployment sections are added in a later stage.
