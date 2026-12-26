@@ -168,3 +168,18 @@ rendering HTML from data: replies go through a tiny Markdown renderer that only 
 - The agent calls its own MCP server over HTTP for parity, at the cost of a little latency.
 - Time-derived order status instead of a job queue: simpler and reliable on a free tier.
 - MCP SDK v2 (`mcp` 2.4.1, `MCPServer` API). Verified in Stage 0 to negotiate older protocol versions (2025-06-18).
+
+## Extras: group orders, suggestions, voice
+
+- **Group orders** (`app/commerce/groups.py`, migration 004): friends write to `group_items`, never to the host's cart, so
+  a friend cannot alter a previewed order. Checkout locks the group row, re-checks every dish against the host's profile,
+  and copies all dishes in one transaction; the cart fingerprint then voids any earlier preview. The link token and the
+  member tokens are random; member tokens are stored only as SHA-256. The link keeps its token after `#`, so it does not
+  reach web-server logs when the page opens (API calls do carry it in the path). MCP still exposes exactly 8 tools.
+- **Suggestions** (`app/commerce/suggestions.py`): rules, no model call. Built on `search_restaurants`, so the same safety
+  filter applies. Weather is cached for 30 minutes per city and optional: a failure falls back to time of day.
+- **Voice** (`frontend/lib/voice.ts`, `components/VoiceMode.tsx`): browser speech recognition and synthesis in a
+  greet → listen → think → speak loop; the microphone is never open while Genie speaks. The server only sees text plus a
+  `voice` flag, which adds spoken-style rules to the prompt. Tools, safety checks and the confirmation gate are the same.
+- **Confirmation hint** (`policy.confirmation_hint`): on a confirmed turn, code tells the model which confirmation id to
+  use, because it sometimes miscopied the long id. The gate still checks the call.

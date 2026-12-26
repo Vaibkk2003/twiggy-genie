@@ -33,6 +33,7 @@ class ChatIn(BaseModel):
     conversation_id: str | None = Field(None, max_length=36)
     message: str = Field("", max_length=2000)
     action: ChatAction | None = None
+    voice: bool = False  # the reply will be read aloud: short sentences, Hindi in Devanagari
 
 
 def _profile(user: User) -> dict:
@@ -79,7 +80,7 @@ async def chat(body: ChatIn, user: User = Depends(get_current_user),
         yield _sse({"type": "start", "conversation_id": cid})
         try:
             async for ev in run_turn(token=creds.credentials, profile=profile, conv=conv,
-                                     message=message, action=action):
+                                     message=message, action=action, voice=body.voice):
                 if ev["type"] == "text":
                     turn["text"] += ev["delta"]
                 elif ev["type"] == "tool_call":

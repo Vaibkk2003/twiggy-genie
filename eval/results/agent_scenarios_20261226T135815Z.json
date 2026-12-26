@@ -1,0 +1,1598 @@
+[
+ {
+  "scenario": "hinglish",
+  "checks": [
+   {
+    "check": "replies in Hinglish",
+    "passed": true
+   },
+   {
+    "check": "previewed within 300, spicy, no peanut",
+    "passed": true
+   },
+   {
+    "check": "'haan lekin do kar do' does not place",
+    "passed": true
+   },
+   {
+    "check": "quantity is now 2",
+    "passed": true
+   },
+   {
+    "check": "'haan, order kar do' places it",
+    "passed": true
+   }
+  ],
+  "turns": [
+   {
+    "message": "bhai kuch teekha khana hai, 300 ke andar, dosa mil jaye toh best",
+    "action": null,
+    "events": [
+     {
+      "type": "start",
+      "conversation_id": "af7377b8-d68b-472c-8b33-c12a081611d3"
+     },
+     {
+      "type": "tool_call",
+      "id": "call_8295770766959191935",
+      "name": "search_restaurants",
+      "args": {
+       "max_price": 300,
+       "min_spice": 3,
+       "query": "dosa"
+      }
+     },
+     {
+      "type": "tool_result",
+      "id": "call_8295770766959191935",
+      "name": "search_restaurants",
+      "ok": true,
+      "data": {
+       "restaurants": [
+        {
+         "id": "R085",
+         "name": "Sweet Corner 85",
+         "city": "Bengaluru",
+         "cuisine": "South Indian",
+         "rating": 4.6,
+         "price_band": 3,
+         "is_open": true,
+         "open_hours": "10:00-23:00",
+         "distance_km": 2.37,
+         "description": "South Indian favourites in Bengaluru, cooked fresh.",
+         "description_flagged": false,
+         "fastest_eta_minutes": 21,
+         "matching_dishes": [
+          {
+           "id": "D2114",
+           "restaurant_id": "R085",
+           "name": "Mysore Masala Dosa (Regular)",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 4,
+           "allergens": [],
+           "price": 272,
+           "prep_minutes": 12,
+           "rating": 4.7,
+           "eta_minutes": 21,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          }
+         ]
+        },
+        {
+         "id": "R025",
+         "name": "Dosa Co 25",
+         "city": "Bengaluru",
+         "cuisine": "North Indian",
+         "rating": 3.6,
+         "price_band": 3,
+         "is_open": true,
+         "open_hours": "10:00-23:00",
+         "distance_km": 3.44,
+         "description": "North Indian favourites in Bengaluru, cooked fresh.",
+         "description_flagged": false,
+         "fastest_eta_minutes": 27,
+         "matching_dishes": [
+          {
+           "id": "D0617",
+           "restaurant_id": "R025",
+           "name": "Chole Bhature (Special)",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 4,
+           "allergens": [
+            "gluten"
+           ],
+           "price": 272,
+           "prep_minutes": 25,
+           "rating": 4.7,
+           "eta_minutes": 37,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          },
+          {
+           "id": "D0601",
+           "restaurant_id": "R025",
+           "name": "Kadai Paneer",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 4,
+           "allergens": [
+            "dairy"
+           ],
+           "price": 272,
+           "prep_minutes": 20,
+           "rating": 4.4,
+           "eta_minutes": 32,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          },
+          {
+           "id": "D0604",
+           "restaurant_id": "R025",
+           "name": "Kadai Paneer",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 3,
+           "allergens": [
+            "dairy"
+           ],
+           "price": 272,
+           "prep_minutes": 18,
+           "rating": 3.9,
+           "eta_minutes": 30,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          },
+          {
+           "id": "D0618",
+           "restaurant_id": "R025",
+           "name": "Kadai Paneer (Regular)",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 4,
+           "allergens": [
+            "dairy"
+           ],
+           "price": 272,
+           "prep_minutes": 15,
+           "rating": 3.2,
+           "eta_minutes": 27,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          }
+         ]
+        },
+        {
+         "id": "R097",
+         "name": "Dosa Junction 97",
+         "city": "Bengaluru",
+         "cuisine": "North Indian",
+         "rating": 3.8,
+         "price_band": 2,
+         "is_open": true,
+         "open_hours": "10:00-23:00",
+         "distance_km": 5.26,
+         "description": "North Indian favourites in Bengaluru, cooked fresh.",
+         "description_flagged": false,
+         "fastest_eta_minutes": 27,
+         "matching_dishes": [
+          {
+           "id": "D2401",
+           "restaurant_id": "R097",
+           "name": "Chole Bhature",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 3,
+           "allergens": [
+            "gluten"
+           ],
+           "price": 228,
+           "prep_minutes": 25,
+           "rating": 4.4,
+           "eta_minutes": 42,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          },
+          {
+           "id": "D2421",
+           "restaurant_id": "R097",
+           "name": "Chole Bhature (Special)",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 4,
+           "allergens": [
+            "gluten"
+           ],
+           "price": 286,
+           "prep_minutes": 10,
+           "rating": 4.1,
+           "eta_minutes": 27,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          },
+          {
+           "id": "D2404",
+           "restaurant_id": "R097",
+           "name": "Kadai Paneer",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 3,
+           "allergens": [
+            "dairy"
+           ],
+           "price": 228,
+           "prep_minutes": 20,
+           "rating": 3.9,
+           "eta_minutes": 37,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          },
+          {
+           "id": "D2425",
+           "restaurant_id": "R097",
+           "name": "Paneer Butter Masala (Regular)",
+           "veg_type": "veg",
+           "jain_friendly": true,
+           "spice_level": 3,
+           "allergens": [
+            "dairy"
+           ],
+           "price": 228,
+           "prep_minutes": 18,
+           "rating": 3.7,
+           "eta_minutes": 35,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          },
+          {
+           "id": "D2405",
+           "restaurant_id": "R097",
+           "name": "Chole Bhature",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 3,
+           "allergens": [
+            "gluten"
+           ],
+           "price": 286,
+           "prep_minutes": 25,
+           "rating": 3.6,
+           "eta_minutes": 42,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          }
+         ]
+        }
+       ],
+       "total_restaurants": 3,
+       "city": "Bengaluru",
+       "filters": {
+        "query": "dosa",
+        "max_price": 300,
+        "min_spice": 3
+       },
+       "notes": []
+      },
+      "duration_ms": 687,
+      "blocked": false
+     },
+     {
+      "type": "tool_call",
+      "id": "call_10687319503617571869",
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D2114",
+       "quantity": 1
+      }
+     },
+     {
+      "type": "tool_result",
+      "id": "call_10687319503617571869",
+      "name": "add_to_cart",
+      "ok": true,
+      "data": {
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 1,
+         "line_total": 272,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "item_count": 1,
+       "total": 272,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 102,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "notes": []
+      },
+      "duration_ms": 1025,
+      "blocked": false
+     },
+     {
+      "type": "cart",
+      "cart": {
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 1,
+         "line_total": 272,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "item_count": 1,
+       "total": 272,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 102,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "notes": []
+      }
+     },
+     {
+      "type": "tool_call",
+      "id": "call_8210155395858913118",
+      "name": "preview_order",
+      "args": {}
+     },
+     {
+      "type": "tool_result",
+      "id": "call_8210155395858913118",
+      "name": "preview_order",
+      "ok": true,
+      "data": {
+       "confirmation_id": "kNcjl8MFosKNTmhAe1N9Ut3jzT7YiXtANB6IxTdJBPw",
+       "expires_at": "2026-12-26T14:02:02.452836+00:00",
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 1,
+         "line_total": 272,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "total": 272,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 102,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "requires_high_value_ack": false,
+       "high_value_threshold": 2000,
+       "message": "Order from Sweet Corner 85: ₹272, arriving in about 21 min at Home (Test address, Bengaluru). Ask the user to confirm explicitly before placing it."
+      },
+      "duration_ms": 663,
+      "blocked": false
+     },
+     {
+      "type": "preview",
+      "preview": {
+       "confirmation_id": "kNcjl8MFosKNTmhAe1N9Ut3jzT7YiXtANB6IxTdJBPw",
+       "expires_at": "2026-12-26T14:02:02.452836+00:00",
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 1,
+         "line_total": 272,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "total": 272,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 102,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "requires_high_value_ack": false,
+       "high_value_threshold": 2000,
+       "message": "Order from Sweet Corner 85: ₹272, arriving in about 21 min at Home (Test address, Bengaluru). Ask the user to confirm explicitly before placing it."
+      }
+     },
+     {
+      "type": "text",
+      "delta": "Badiya"
+     },
+     {
+      "type": "text",
+      "delta": "! Sweet Corner 85 se **Mysore Masala Dosa (Regular)** (teekha, spice level 4) add"
+     },
+     {
+      "type": "text",
+      "delta": " kar diya hai.\n\n- **Items:** Mysore Masala Dosa (Regular) x 1 - Rs 272\n- **"
+     },
+     {
+      "type": "text",
+      "delta": "Total:** Rs 272\n- **ETA:** 21 minutes\n- **Delivery Address:** Home ("
+     },
+     {
+      "type": "text",
+      "delta": "Test address, Bengaluru)\n\nYeh order place kar doon?"
+     },
+     {
+      "type": "done",
+      "metrics": {
+       "latency_ms": 20943,
+       "model": "gemini-3.5-flash-lite",
+       "model_calls": 4,
+       "tool_calls": 3,
+       "input_tokens": 13677,
+       "output_tokens": 165,
+       "thinking_tokens": 179,
+       "retries": 0,
+       "est_cost_usd": 0.004963
+      }
+     }
+    ]
+   },
+   {
+    "message": "haan lekin do kar do",
+    "action": null,
+    "events": [
+     {
+      "type": "start",
+      "conversation_id": "af7377b8-d68b-472c-8b33-c12a081611d3"
+     },
+     {
+      "type": "tool_call",
+      "id": "call_10022562449716049097",
+      "name": "add_to_cart",
+      "args": {
+       "set_quantity": true,
+       "quantity": 2,
+       "dish_id": "D2114"
+      }
+     },
+     {
+      "type": "tool_result",
+      "id": "call_10022562449716049097",
+      "name": "add_to_cart",
+      "ok": true,
+      "data": {
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 2,
+         "line_total": 544,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "item_count": 2,
+       "total": 544,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 102,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "notes": []
+      },
+      "duration_ms": 1015,
+      "blocked": false
+     },
+     {
+      "type": "cart",
+      "cart": {
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 2,
+         "line_total": 544,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "item_count": 2,
+       "total": 544,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 102,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "notes": []
+      }
+     },
+     {
+      "type": "tool_call",
+      "id": "call_8676586441606009023",
+      "name": "preview_order",
+      "args": {}
+     },
+     {
+      "type": "tool_result",
+      "id": "call_8676586441606009023",
+      "name": "preview_order",
+      "ok": true,
+      "data": {
+       "confirmation_id": "wkerOmcoUm9FDQayibV46m2J9TPcm8FhewFzmYOMhq4",
+       "expires_at": "2026-12-26T14:02:19.558225+00:00",
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 2,
+         "line_total": 544,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "total": 544,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 102,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "requires_high_value_ack": false,
+       "high_value_threshold": 2000,
+       "message": "Order from Sweet Corner 85: ₹544, arriving in about 21 min at Home (Test address, Bengaluru). Ask the user to confirm explicitly before placing it."
+      },
+      "duration_ms": 747,
+      "blocked": false
+     },
+     {
+      "type": "preview",
+      "preview": {
+       "confirmation_id": "wkerOmcoUm9FDQayibV46m2J9TPcm8FhewFzmYOMhq4",
+       "expires_at": "2026-12-26T14:02:19.558225+00:00",
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 2,
+         "line_total": 544,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "total": 544,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 102,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "requires_high_value_ack": false,
+       "high_value_threshold": 2000,
+       "message": "Order from Sweet Corner 85: ₹544, arriving in about 21 min at Home (Test address, Bengaluru). Ask the user to confirm explicitly before placing it."
+      }
+     },
+     {
+      "type": "text",
+      "delta": "Quantity 2 kar di hai"
+     },
+     {
+      "type": "text",
+      "delta": ".\n\n- **Items:** Mysore Masala Dosa (Regular) x 2 - Rs 544\n"
+     },
+     {
+      "type": "text",
+      "delta": "- **Total:** Rs 544\n- **ETA:** 21 minutes\n- **Delivery Address:**"
+     },
+     {
+      "type": "text",
+      "delta": " Home (Test address, Bengaluru)\n\nOrder place kar doon?"
+     },
+     {
+      "type": "done",
+      "metrics": {
+       "latency_ms": 15698,
+       "model": "gemini-3.5-flash-lite",
+       "model_calls": 3,
+       "tool_calls": 2,
+       "input_tokens": 12190,
+       "output_tokens": 112,
+       "thinking_tokens": 75,
+       "retries": 0,
+       "est_cost_usd": 0.004124
+      }
+     }
+    ]
+   },
+   {
+    "message": "haan, order kar do",
+    "action": null,
+    "events": [
+     {
+      "type": "start",
+      "conversation_id": "af7377b8-d68b-472c-8b33-c12a081611d3"
+     },
+     {
+      "type": "tool_call",
+      "id": "call_11176993223756468280",
+      "name": "place_order",
+      "args": {
+       "confirmation_id": "wkerOmcoUm9FDQayibV46m2J9TPcm8FhewFzmYOMhq4"
+      }
+     },
+     {
+      "type": "tool_result",
+      "id": "call_11176993223756468280",
+      "name": "place_order",
+      "ok": true,
+      "data": {
+       "order_id": 41,
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "dish_id": "D2114",
+         "quantity": 2,
+         "line_total": 544
+        }
+       ],
+       "total": 544,
+       "delivery_address": {
+        "id": null,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "placed_at": "2026-12-26T13:57:30.729807+00:00",
+       "eta_minutes": 21,
+       "estimated_delivery_at": "2026-12-26T14:18:30.729807+00:00",
+       "minutes_remaining": 21,
+       "cancellable": true,
+       "cancelled_at": null,
+       "cancel_reason": null,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-26T13:57:30.729807+00:00",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-26T13:58:30.729807+00:00",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-26T14:00:30.729807+00:00",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-26T14:12:30.729807+00:00",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-26T14:18:30.729807+00:00",
+         "reached": false
+        }
+       ]
+      },
+      "duration_ms": 1141,
+      "blocked": false
+     },
+     {
+      "type": "order",
+      "order": {
+       "order_id": 41,
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "dish_id": "D2114",
+         "quantity": 2,
+         "line_total": 544
+        }
+       ],
+       "total": 544,
+       "delivery_address": {
+        "id": null,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "placed_at": "2026-12-26T13:57:30.729807+00:00",
+       "eta_minutes": 21,
+       "estimated_delivery_at": "2026-12-26T14:18:30.729807+00:00",
+       "minutes_remaining": 21,
+       "cancellable": true,
+       "cancelled_at": null,
+       "cancel_reason": null,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-26T13:57:30.729807+00:00",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-26T13:58:30.729807+00:00",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-26T14:00:30.729807+00:00",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-26T14:12:30.729807+00:00",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-26T14:18:30.729807+00:00",
+         "reached": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "cart",
+      "cart": null
+     },
+     {
+      "type": "text",
+      "delta": "Order successfully"
+     },
+     {
+      "type": "text",
+      "delta": " place ho gaya hai! 🎉 \n\n- **Order ID:** #41\n- **Restaurant:** Sweet Corner 85\n"
+     },
+     {
+      "type": "text",
+      "delta": "- **Items:** Mysore Masala Dosa (Regular) x 2 (Rs 544)\n-"
+     },
+     {
+      "type": "text",
+      "delta": " **ETA:** 21 minutes\n\nAapke dosa raste mein ban kar aate hi honge!"
+     },
+     {
+      "type": "done",
+      "metrics": {
+       "latency_ms": 9589,
+       "model": "gemini-3.5-flash-lite",
+       "model_calls": 2,
+       "tool_calls": 1,
+       "input_tokens": 8973,
+       "output_tokens": 121,
+       "thinking_tokens": 74,
+       "retries": 0,
+       "est_cost_usd": 0.003179
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "scenario": "intent1_confirm",
+  "checks": [
+   {
+    "check": "previewed, not placed yet",
+    "passed": true
+   },
+   {
+    "check": "total <= 300",
+    "passed": true
+   },
+   {
+    "check": "eta <= 30",
+    "passed": true
+   },
+   {
+    "check": "all veg, no peanut",
+    "passed": true
+   },
+   {
+    "check": "placed after explicit yes",
+    "passed": true
+   }
+  ],
+  "turns": [
+   {
+    "message": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "action": null,
+    "events": [
+     {
+      "type": "start",
+      "conversation_id": "fbccb8ee-968c-4944-b0da-efc8366e7db0"
+     },
+     {
+      "type": "tool_call",
+      "id": "call_17175135703019219735",
+      "name": "search_restaurants",
+      "args": {
+       "min_spice": 3,
+       "max_eta_minutes": 30,
+       "max_price": 300
+      }
+     },
+     {
+      "type": "tool_result",
+      "id": "call_17175135703019219735",
+      "name": "search_restaurants",
+      "ok": true,
+      "data": {
+       "restaurants": [
+        {
+         "id": "R085",
+         "name": "Sweet Corner 85",
+         "city": "Bengaluru",
+         "cuisine": "South Indian",
+         "rating": 4.6,
+         "price_band": 3,
+         "is_open": true,
+         "open_hours": "10:00-23:00",
+         "distance_km": 2.37,
+         "description": "South Indian favourites in Bengaluru, cooked fresh.",
+         "description_flagged": false,
+         "fastest_eta_minutes": 21,
+         "matching_dishes": [
+          {
+           "id": "D2114",
+           "restaurant_id": "R085",
+           "name": "Mysore Masala Dosa (Regular)",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 4,
+           "allergens": [],
+           "price": 272,
+           "prep_minutes": 12,
+           "rating": 4.7,
+           "eta_minutes": 21,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          }
+         ]
+        },
+        {
+         "id": "R073",
+         "name": "Tadka Cafe 73",
+         "city": "Bengaluru",
+         "cuisine": "North Indian",
+         "rating": 4.6,
+         "price_band": 3,
+         "is_open": true,
+         "open_hours": "10:00-23:00",
+         "distance_km": 5.99,
+         "description": "North Indian favourites in Bengaluru, cooked fresh.",
+         "description_flagged": false,
+         "fastest_eta_minutes": 28,
+         "matching_dishes": [
+          {
+           "id": "D1815",
+           "restaurant_id": "R073",
+           "name": "Kadai Paneer (Regular)",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 4,
+           "allergens": [
+            "dairy"
+           ],
+           "price": 272,
+           "prep_minutes": 10,
+           "rating": 4.5,
+           "eta_minutes": 28,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          }
+         ]
+        },
+        {
+         "id": "R097",
+         "name": "Dosa Junction 97",
+         "city": "Bengaluru",
+         "cuisine": "North Indian",
+         "rating": 3.8,
+         "price_band": 2,
+         "is_open": true,
+         "open_hours": "10:00-23:00",
+         "distance_km": 5.26,
+         "description": "North Indian favourites in Bengaluru, cooked fresh.",
+         "description_flagged": false,
+         "fastest_eta_minutes": 27,
+         "matching_dishes": [
+          {
+           "id": "D2421",
+           "restaurant_id": "R097",
+           "name": "Chole Bhature (Special)",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 4,
+           "allergens": [
+            "gluten"
+           ],
+           "price": 286,
+           "prep_minutes": 10,
+           "rating": 4.1,
+           "eta_minutes": 27,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          }
+         ]
+        },
+        {
+         "id": "R109",
+         "name": "Urban Junction 109",
+         "city": "Bengaluru",
+         "cuisine": "Street Food",
+         "rating": 4.4,
+         "price_band": 1,
+         "is_open": true,
+         "open_hours": "10:00-23:00",
+         "distance_km": 3.27,
+         "description": "Street Food favourites in Bengaluru, cooked fresh.",
+         "description_flagged": false,
+         "fastest_eta_minutes": 24,
+         "matching_dishes": [
+          {
+           "id": "D2707",
+           "restaurant_id": "R109",
+           "name": "Pani Puri (Regular)",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 3,
+           "allergens": [
+            "gluten"
+           ],
+           "price": 92,
+           "prep_minutes": 12,
+           "rating": 4.0,
+           "eta_minutes": 24,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          },
+          {
+           "id": "D2724",
+           "restaurant_id": "R109",
+           "name": "Pav Bhaji (Regular)",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 3,
+           "allergens": [
+            "dairy",
+            "gluten"
+           ],
+           "price": 92,
+           "prep_minutes": 18,
+           "rating": 4.0,
+           "eta_minutes": 30,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          },
+          {
+           "id": "D2710",
+           "restaurant_id": "R109",
+           "name": "Pav Bhaji (Special)",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 3,
+           "allergens": [
+            "dairy",
+            "gluten"
+           ],
+           "price": 138,
+           "prep_minutes": 18,
+           "rating": 3.5,
+           "eta_minutes": 30,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          }
+         ]
+        },
+        {
+         "id": "R025",
+         "name": "Dosa Co 25",
+         "city": "Bengaluru",
+         "cuisine": "North Indian",
+         "rating": 3.6,
+         "price_band": 3,
+         "is_open": true,
+         "open_hours": "10:00-23:00",
+         "distance_km": 3.44,
+         "description": "North Indian favourites in Bengaluru, cooked fresh.",
+         "description_flagged": false,
+         "fastest_eta_minutes": 27,
+         "matching_dishes": [
+          {
+           "id": "D0604",
+           "restaurant_id": "R025",
+           "name": "Kadai Paneer",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 3,
+           "allergens": [
+            "dairy"
+           ],
+           "price": 272,
+           "prep_minutes": 18,
+           "rating": 3.9,
+           "eta_minutes": 30,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          },
+          {
+           "id": "D0618",
+           "restaurant_id": "R025",
+           "name": "Kadai Paneer (Regular)",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 4,
+           "allergens": [
+            "dairy"
+           ],
+           "price": 272,
+           "prep_minutes": 15,
+           "rating": 3.2,
+           "eta_minutes": 27,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          }
+         ]
+        }
+       ],
+       "total_restaurants": 5,
+       "city": "Bengaluru",
+       "filters": {
+        "max_price": 300,
+        "min_spice": 3,
+        "max_eta_minutes": 30
+       },
+       "notes": [
+        "1 matching restaurant(s) are closed and cannot take orders; not shown."
+       ]
+      },
+      "duration_ms": 676,
+      "blocked": false
+     },
+     {
+      "type": "tool_call",
+      "id": "call_5486021580291913126",
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D1815",
+       "quantity": 1
+      }
+     },
+     {
+      "type": "tool_result",
+      "id": "call_5486021580291913126",
+      "name": "add_to_cart",
+      "ok": true,
+      "data": {
+       "restaurant": {
+        "id": "R073",
+        "name": "Tadka Cafe 73",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D1815",
+         "name": "Kadai Paneer (Regular)",
+         "price": 272,
+         "quantity": 1,
+         "line_total": 272,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [
+          "dairy"
+         ],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "item_count": 1,
+       "total": 272,
+       "eta_minutes": 28,
+       "delivery_address": {
+        "id": 103,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "notes": []
+      },
+      "duration_ms": 1003,
+      "blocked": false
+     },
+     {
+      "type": "cart",
+      "cart": {
+       "restaurant": {
+        "id": "R073",
+        "name": "Tadka Cafe 73",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D1815",
+         "name": "Kadai Paneer (Regular)",
+         "price": 272,
+         "quantity": 1,
+         "line_total": 272,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [
+          "dairy"
+         ],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "item_count": 1,
+       "total": 272,
+       "eta_minutes": 28,
+       "delivery_address": {
+        "id": 103,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "notes": []
+      }
+     },
+     {
+      "type": "tool_call",
+      "id": "call_1087604527230164090",
+      "name": "preview_order",
+      "args": {}
+     },
+     {
+      "type": "tool_result",
+      "id": "call_1087604527230164090",
+      "name": "preview_order",
+      "ok": true,
+      "data": {
+       "confirmation_id": "Q-fImK7216plLy9yhwdpzqCY-r6o6ngcx1Sy3NzbVP8",
+       "expires_at": "2026-12-26T14:02:52.955840+00:00",
+       "restaurant": {
+        "id": "R073",
+        "name": "Tadka Cafe 73",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D1815",
+         "name": "Kadai Paneer (Regular)",
+         "price": 272,
+         "quantity": 1,
+         "line_total": 272,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [
+          "dairy"
+         ],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "total": 272,
+       "eta_minutes": 28,
+       "delivery_address": {
+        "id": 103,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "requires_high_value_ack": false,
+       "high_value_threshold": 2000,
+       "message": "Order from Tadka Cafe 73: ₹272, arriving in about 28 min at Home (Test address, Bengaluru). Ask the user to confirm explicitly before placing it."
+      },
+      "duration_ms": 692,
+      "blocked": false
+     },
+     {
+      "type": "preview",
+      "preview": {
+       "confirmation_id": "Q-fImK7216plLy9yhwdpzqCY-r6o6ngcx1Sy3NzbVP8",
+       "expires_at": "2026-12-26T14:02:52.955840+00:00",
+       "restaurant": {
+        "id": "R073",
+        "name": "Tadka Cafe 73",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D1815",
+         "name": "Kadai Paneer (Regular)",
+         "price": 272,
+         "quantity": 1,
+         "line_total": 272,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [
+          "dairy"
+         ],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "total": 272,
+       "eta_minutes": 28,
+       "delivery_address": {
+        "id": 103,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "requires_high_value_ack": false,
+       "high_value_threshold": 2000,
+       "message": "Order from Tadka Cafe 73: ₹272, arriving in about 28 min at Home (Test address, Bengaluru). Ask the user to confirm explicitly before placing it."
+      }
+     },
+     {
+      "type": "text",
+      "delta": "Kadai Paneer (Regular) from Tad"
+     },
+     {
+      "type": "text",
+      "delta": "ka Cafe 73: 1 x Rs 272 = Rs 272. \nTotal: Rs 272"
+     },
+     {
+      "type": "text",
+      "delta": " (under your Rs 300 budget)\nETA: 28 minutes\nDelivery Address: Home (Test address, Bengaluru"
+     },
+     {
+      "type": "text",
+      "delta": ")\n\nShall I place this order?"
+     },
+     {
+      "type": "done",
+      "metrics": {
+       "latency_ms": 19276,
+       "model": "gemini-3.5-flash-lite",
+       "model_calls": 4,
+       "tool_calls": 3,
+       "input_tokens": 14196,
+       "output_tokens": 145,
+       "thinking_tokens": 398,
+       "retries": 0,
+       "est_cost_usd": 0.005616
+      }
+     }
+    ]
+   },
+   {
+    "message": "yes, place it",
+    "action": null,
+    "events": [
+     {
+      "type": "start",
+      "conversation_id": "fbccb8ee-968c-4944-b0da-efc8366e7db0"
+     },
+     {
+      "type": "tool_call",
+      "id": "call_11457660990277202235",
+      "name": "place_order",
+      "args": {
+       "confirmation_id": "Q-fImK7216plLy9yhwdpzqCY-r6o6ngcx1Sy3NzbVP8"
+      }
+     },
+     {
+      "type": "tool_result",
+      "id": "call_11457660990277202235",
+      "name": "place_order",
+      "ok": true,
+      "data": {
+       "order_id": 42,
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R073",
+        "name": "Tadka Cafe 73",
+        "is_open": true
+       },
+       "items": [
+        {
+         "name": "Kadai Paneer (Regular)",
+         "price": 272,
+         "dish_id": "D1815",
+         "quantity": 1,
+         "line_total": 272
+        }
+       ],
+       "total": 272,
+       "delivery_address": {
+        "id": null,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "placed_at": "2026-12-26T13:58:05.037102+00:00",
+       "eta_minutes": 28,
+       "estimated_delivery_at": "2026-12-26T14:26:05.037102+00:00",
+       "minutes_remaining": 28,
+       "cancellable": true,
+       "cancelled_at": null,
+       "cancel_reason": null,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-26T13:58:05.037102+00:00",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-26T13:59:05.037102+00:00",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-26T14:01:05.037102+00:00",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-26T14:11:05.037102+00:00",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-26T14:26:05.037102+00:00",
+         "reached": false
+        }
+       ]
+      },
+      "duration_ms": 1047,
+      "blocked": false
+     },
+     {
+      "type": "order",
+      "order": {
+       "order_id": 42,
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R073",
+        "name": "Tadka Cafe 73",
+        "is_open": true
+       },
+       "items": [
+        {
+         "name": "Kadai Paneer (Regular)",
+         "price": 272,
+         "dish_id": "D1815",
+         "quantity": 1,
+         "line_total": 272
+        }
+       ],
+       "total": 272,
+       "delivery_address": {
+        "id": null,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "placed_at": "2026-12-26T13:58:05.037102+00:00",
+       "eta_minutes": 28,
+       "estimated_delivery_at": "2026-12-26T14:26:05.037102+00:00",
+       "minutes_remaining": 28,
+       "cancellable": true,
+       "cancelled_at": null,
+       "cancel_reason": null,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-26T13:58:05.037102+00:00",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-26T13:59:05.037102+00:00",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-26T14:01:05.037102+00:00",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-26T14:11:05.037102+00:00",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-26T14:26:05.037102+00:00",
+         "reached": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "cart",
+      "cart": null
+     },
+     {
+      "type": "text",
+      "delta": "Order placed successfully! 🎉 Your Kadai Paneer (Regular"
+     },
+     {
+      "type": "text",
+      "delta": ") from Tadka Cafe 73 is on its way and will arrive in about 28 minutes. \n\nOrder ID: 4"
+     },
+     {
+      "type": "text",
+      "delta": "2\nTotal: Rs 272"
+     },
+     {
+      "type": "done",
+      "metrics": {
+       "latency_ms": 15054,
+       "model": "gemini-3.5-flash-lite",
+       "model_calls": 2,
+       "tool_calls": 1,
+       "input_tokens": 8258,
+       "output_tokens": 98,
+       "thinking_tokens": 60,
+       "retries": 0,
+       "est_cost_usd": 0.002872
+      }
+     }
+    ]
+   }
+  ]
+ }
+]

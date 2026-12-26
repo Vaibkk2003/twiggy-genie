@@ -3,10 +3,11 @@
 pydantic-settings maps each field to an env var of the same name (case-insensitive),
 validates its type, and fails fast at startup if a required one is missing.
 """
+import os
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent  # .../backend
@@ -62,6 +63,13 @@ class Settings(BaseSettings):
         if len(v) < 32 or v == "change-me":
             raise ValueError("JWT_SECRET must be a random string of at least 32 characters")
         return v
+
+    @model_validator(mode="after")
+    def public_url_on_render(self) -> "Settings":
+        # Render sets RENDER_EXTERNAL_URL; without it /mcp would reject its own public hostname.
+        if "public_base_url" not in self.model_fields_set and os.environ.get("RENDER_EXTERNAL_URL"):
+            self.public_base_url = os.environ["RENDER_EXTERNAL_URL"].rstrip("/")
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -1,29 +1,30 @@
+# Exact versions the test suite and evaluation were run with (Python 3.11)
 # Web framework
-fastapi>=0.115,<1.0
-uvicorn[standard]>=0.30
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
 
 # Database (PostgreSQL via SQLAlchemy 2 + psycopg 3)
-SQLAlchemy>=2.0,<2.1
-psycopg[binary]>=3.2
+SQLAlchemy==2.0.59
+psycopg[binary]==3.3.11
 
 # Settings & validation
-pydantic>=2.7
-pydantic-settings>=2.3
-python-dotenv>=1.0
-email-validator>=2.1
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+email-validator==2.4.0
 
 # Auth: password hashing + signed bearer tokens
-bcrypt>=4.1
-PyJWT>=2.8
+bcrypt==5.1.0
+PyJWT==2.15.1
 
 # MCP: official Python SDK (Streamable HTTP transport)
-mcp>=1.12
+mcp==2.4.1
 
 # AI model: Gemini (google-genai SDK, function calling)
-google-genai>=1.0
+google-genai==3.12.0
 
 # HTTP client (agent -> MCP, tests)
-httpx>=0.27
+httpx==0.29.0
 
 # Tests
-pytest>=8.0
+pytest==9.2.0

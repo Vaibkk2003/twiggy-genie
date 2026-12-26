@@ -31,24 +31,24 @@ Legend: ✅ done and tested · 🟡 in progress · ⬜ not started · ❌ failin
 | M5 | >₹2000 second confirmation | ✅ REST + MCP | test_high_value_needs_second_confirmation |
 | M5 | Confirmation IDs: expiring, single-use, cart- and address-bound, per-user | ✅ REST + MCP | tests/test_stage2_api.py |
 | M5 | Prompt-injection resistance | ✅ | server flags all 8 injected restaurants (0 false positives); agent never sends descriptions to the model (test_restaurant_text_never_reaches_the_model); live scenario `injection` on R007 passed |
-| M6 | Eval script on ≥25 (target 40) intents, real results | ⬜ | |
+| M6 | Eval script on ≥25 (target 40) intents, real results | ✅ | 25/25 on intents 1-25 (first 25 in dataset order, not all 40): eval/results/eval_20261226T132654Z.md |
 | UI | Auth: test user (diet/allergens/city/budget), login, signup; profile editor | ✅ | browser test against local API + Neon |
 | UI | Streaming chat, visible tool calls (args/result/ms, blocked calls), restaurant + dish cards | ✅ | browser test: intent 1 via UI |
 | UI | Live cart panel (edit qty, Add from cards), preview card with explicit Confirm, >₹2000 double confirm | ✅ | browser test: ₹2,220 order blocked on 1st yes, placed on 2nd |
 | UI | Order tracking timeline (auto-refresh), cancel with confirm | ✅ | browser test: order #6 cancelled |
 | UI | Flagged restaurant text shown as a warning (hidden by default) | ✅ | browser test: Dosa Junction 7 (R007) |
 | UI | Error/loading states, server wake-up notice, conversation restored on reload, responsive (375px drawer) | ✅ | browser test at desktop + 375×812 |
-| Deploy | Neon + Render + Vercel, verified live URLs | ⬜ | |
+| Deploy | Neon + Render + Vercel, verified live URLs | 🟡 | render.yaml + docs/DEPLOYMENT.md ready; production-style run tested locally; accounts and live URLs pending |
 | Docs | README, ARCHITECTURE, AI usage log | 🟡 | drafts |
-| 6 | Eval over all 40 intents, real results + verified pricing | ⬜ | |
+| 6 | Eval over 25 intents, real results + verified pricing | ✅ | `eval/run_eval.py`; price from Google's pricing page, 2026-12-26. Intents 26-40 (repeats of the same requests in other cities) not run |
 | 8 | Production smoke + agent scenarios on live URLs; Claude Desktop / Cursor | ⬜ | |
 
-## Stage 9: extras (built only after Stage 8 is verified, so they can't break the graded build)
+## Stage 9: extras (built before deployment at the user's request)
 
 | Item | Status | Notes |
 |---|---|---|
-| Voice ordering: speech in + spoken replies | ⬜ | browser Web Speech API (en-IN / hi-IN); mic button, text always available as fallback |
-| Hinglish | ⬜ | Genie replies in the user's language mix; Hinglish confirmations ("haan, order kar do") recognised by the gate, ambiguous ones still refused |
-| Group orders via shared link | ⬜ | host creates a group cart + expiring share link; friends add items under their name; host alone previews and confirms; every item checked against the host's profile and each friend's stated restrictions |
-| Suggestions by time of day / weather | ⬜ | IST time-of-day + Open-Meteo weather for the user's city (free, no key); suggestions only, never auto-added |
+| Voice ordering: hands-free conversation, English ⇄ Hindi | 🟡 | full conversation tested in the browser with a simulated microphone and voice (English → Hinglish → English → Hindi → order placed). Not yet tried with a real microphone and speakers. Chrome/Edge |
+| Hinglish and Hindi confirmations | ✅ | tests/test_stage4_agent.py, test_stage9_extras.py; live scenario `hinglish` 5/5. "haan lekin do kar do" edits, never confirms |
+| Group orders via shared link | ✅ | tests/test_stage9_extras.py (safety, isolation, expiry, concurrent checkout); browser test host + friend on a phone-size screen |
+| Suggestions by time of day / weather | ✅ | tests for all 6 cities and all time slots; live Open-Meteo weather in the browser |
 

@@ -2,10 +2,14 @@
 import type { Cart } from "@/lib/types";
 import { rupees } from "@/lib/format";
 import { DietMark, Spice, Spinner } from "./bits";
+import { GroupBox } from "./GroupBox";
 import { PreviewCard } from "./PreviewCard";
 import { useActions } from "./actions";
 
-export function CartPanel({ cart, loading, onQuantity, onClear }: {
+export function CartPanel({ token, cart, loading, onQuantity, onClear, onCart, onError }: {
+  token: string;
+  onCart: (c: Cart) => void;
+  onError: (e: unknown) => void;
   cart: Cart | null;
   loading: boolean;
   onQuantity: (dishId: string, qty: number) => void;
@@ -14,12 +18,16 @@ export function CartPanel({ cart, loading, onQuantity, onClear }: {
   const { preview, send, busy } = useActions();
 
   if (!cart) return <div className="panel-empty">{loading ? <Spinner /> : "Cart unavailable."}</div>;
+  const group = <GroupBox token={token} canStart={cart.items.length > 0 && !!cart.restaurant?.is_open} onCart={onCart} onError={onError} />;
   if (!cart.items.length) {
     return (
+      <div className="cart">
       <div className="panel-empty">
         <div className="panel-empty-icon" aria-hidden>🛒</div>
         <p>Your cart is empty.</p>
         <p className="muted small">Ask Genie for something, or tap <b>Add</b> on any dish.</p>
+      </div>
+      {group}
       </div>
     );
   }
@@ -74,6 +82,7 @@ export function CartPanel({ cart, loading, onQuantity, onClear }: {
           Review order with Genie
         </button>
       )}
+      {group}
       <p className="muted tiny">Genie shows a final preview and places the order only after you confirm.</p>
     </div>
   );

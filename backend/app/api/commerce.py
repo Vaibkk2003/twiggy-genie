@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.auth.deps import get_current_user
-from app.commerce import cart, catalog, orders
+from app.commerce import cart, catalog, orders, suggestions
 from app.commerce.schemas import CartOut, MenuOut, OrderList, OrderOut, PreviewOut, SearchResult
 from app.db import get_db
 from app.models import User
@@ -36,6 +36,11 @@ def search(user: CurrentUser, db: DB,
         db, user, query=query, cuisine=cuisine, city=city, veg_only=veg_only, max_price=max_price,
         min_rating=min_rating, min_spice=min_spice, max_spice=max_spice,
         max_eta_minutes=max_eta_minutes, include_closed=include_closed, limit=limit)
+
+
+@router.get("/suggestions", response_model=suggestions.Suggestions)
+def suggest(user: CurrentUser, db: DB) -> suggestions.Suggestions:
+    return suggestions.suggest(db, user)
 
 
 @router.get("/restaurants/{restaurant_id}/menu", response_model=MenuOut)

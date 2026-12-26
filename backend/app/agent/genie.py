@@ -146,20 +146,21 @@ async def _stream_model(contents: list[types.Content], config: types.GenerateCon
 
 
 async def run_turn(*, token: str, profile: dict, conv: ConversationData, message: str,
-                   action: dict | None = None) -> AsyncIterator[dict]:
+                   action: dict | None = None, voice: bool = False) -> AsyncIterator[dict]:
     s = get_settings()
     metrics = Metrics()
     turn = policy.start_turn(conv.state, message, action)
     contents = [types.Content.model_validate(c) for c in conv.contents]
     history_len = len(contents)
     compact_history(contents)
-    contents.append(types.Content(role="user", parts=[types.Part.from_text(text=message)]))
+    hint = policy.confirmation_hint(conv.state, turn)
+    contents.append(types.Content(role="user", parts=[types.Part.from_text(text=t) for t in (message, hint) if t]))
 
     try:
         async with MCPBridge(token) as mcp:
             thinking = types.ThinkingConfig(thinking_level=s.gemini_thinking_level) if s.gemini_thinking_level else None
             config = types.GenerateContentConfig(
-                system_instruction=system_prompt(profile),
+                system_instruction=system_prompt(profile, voice=voice),
                 tools=[types.Tool(function_declarations=function_declarations(mcp.tools))],
                 automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
                 thinking_config=thinking,

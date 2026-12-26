@@ -23,6 +23,9 @@ class CommerceError(Exception):
         "CART_CHANGED": 409,
         "HIGH_VALUE_ACK_REQUIRED": 409,
         "NOT_CANCELLABLE": 409,
+        "GROUP_CLOSED": 409,
+        "GROUP_FULL": 409,
+        "NOT_A_MEMBER": 403,
     }
 
     def __init__(self, code: str, message: str, **details: Any):

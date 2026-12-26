@@ -12,6 +12,7 @@ The server then applies its own checks (expiry, single use, cart fingerprint, sa
 State lives in conversation.state["pending"] (a plain dict so it can be stored as JSON).
 """
 import re
+import unicodedata
 from dataclasses import dataclass
 
 _NEGATIONS = re.compile(
@@ -20,12 +21,45 @@ _NEGATIONS = re.compile(
 _AFFIRM = re.compile(
     r"^(yes|yeah|yep|yup|yess+|y|sure|ok|okay|k|confirm|confirmed|i confirm|go ahead|go for it|"
     r"proceed|do it|please do|place it|place the order|place order|order it|book it|sounds good|"
-    r"perfect|looks good|that'?s fine|fine|correct|haan|ha|han|theek hai|thik hai)\b")
+    r"perfect|looks good|that'?s fine|fine|correct)\b")
+
+# Hinglish. A message with any of these words must match _HINGLISH_YES completely: Hindi can turn a "yes"
+# into an edit in ways a word list misses ("haan do kar do" = "yes, make it two"), so anything we don't
+# fully recognise is NOT a confirmation and Genie asks again.
+_HINGLISH = re.compile(
+    r"\b(haa?n+|ha|haanji|hanji|ji|theek|thee?k|thik|sahi|bilkul|kar|karo|kardo|kr|krdo|karna|dijiye|dena|bhej|"
+    r"bhejo|bhejdo|mangwa|mangwao|manga|mangao|hai|hain|nahi+n?|nhi|nai|na|mat|ruko|ruk|rukiye|lekin|magar|par|"
+    r"aur|bhi|badal|badlo|hata|hatao|kam|zyada|jyada|ek|teen|chaar|paanch|baad|abhi|chahiye|wala|wali|bhai|yaar)\b")
+_YES = r"(haa?n+|ha|haanji|hanji|ji|yes|ok|okay|sure|bilkul|(thee?k|thik|sahi)( hai)?)"
+_DO_IT = (r"((isko|ise|yeh|ye|abhi|please) )*((order|place|confirm|book|order place|order confirm|order book) )?"
+          r"(kar do|kardo|kr do|krdo|karo|kar dijiye|kar dena|bhej do|bhejdo|mangwa do|manga do)")
+_FILLER = r"( (ji|bhai|yaar|please|abhi))*"
+_HINGLISH_YES = re.compile(rf"({_YES}( {_YES})*( (bhai|yaar))?( {_DO_IT})?|{_DO_IT}){_FILLER}")
 MAX_CONFIRM_CHARS = 80
+
+# Hindi speech recognition returns Devanagari. Known words map onto the strict Hinglish check above;
+# any other Devanagari word means "not a confirmation".
+_DEVANAGARI = {
+    "हाँ": "haan", "हां": "haan", "हा": "haan", "जी": "ji", "यस": "yes", "ओके": "ok", "ठीक": "theek", "सही": "sahi",
+    "है": "hai", "बिल्कुल": "bilkul", "बिलकुल": "bilkul", "ऑर्डर": "order", "आर्डर": "order", "ऑडर": "order",
+    "प्लेस": "place", "कन्फर्म": "confirm", "कंफर्म": "confirm", "कर": "kar", "दो": "do", "करो": "karo",
+    "दीजिए": "dijiye", "दीजिये": "dijiye", "देना": "dena", "भेज": "bhej", "मंगवा": "mangwa", "मंगा": "manga",
+    "इसे": "ise", "इसको": "isko", "ये": "ye", "यह": "yeh", "अभी": "abhi", "प्लीज": "please", "प्लीज़": "please",
+    "भाई": "bhai", "यार": "yaar",
+}
+_DEVANAGARI = {unicodedata.normalize("NFC", k): v for k, v in _DEVANAGARI.items()}
+
+
+def _romanise(text: str) -> str | None:
+    """Replace known Hindi words; None if any Hindi word is unknown."""
+    words = re.sub(r"[।,.!?]", " ", unicodedata.normalize("NFC", text)).split()
+    out = [_DEVANAGARI.get(w, w) for w in words]
+    return None if re.search(r"[\u0900-\u097F]", " ".join(out)) else " ".join(out)
 
 
 def is_explicit_confirmation(text: str | None) -> bool:
     """A short, unambiguous yes. Anything hedged, negated or editing the order is NOT a confirmation."""
+    text = _romanise(text) if text else None
     if not text:
         return False
     t = " ".join(re.sub(r"[^\w\s']", " ", text.lower()).split())
@@ -33,6 +67,8 @@ def is_explicit_confirmation(text: str | None) -> bool:
         return False
     if _NEGATIONS.search(t):
         return False
+    if _HINGLISH.search(t):
+        return bool(_HINGLISH_YES.fullmatch(t))
     return bool(_AFFIRM.match(t))
 
 
@@ -60,6 +96,20 @@ def start_turn(state: dict, message: str | None, action: dict | None) -> TurnCon
             pending["confirmations"] = pending.get("confirmations", 0) + 1
             return TurnContext(confirmed_id=pending["confirmation_id"])
     return TurnContext(confirmed_id=None)
+
+
+def confirmation_hint(state: dict, turn: TurnContext) -> str | None:
+    """Sent to the model with a confirming message, so it needn't copy a long id from history or preview
+    again. Guidance only: check_place_order still decides."""
+    pending = state.get("pending")
+    if not pending or not turn.confirmed:
+        return None
+    if pending.get("requires_high_value_ack") and pending.get("confirmations", 0) < 2:
+        return (f"[App note: this is the user's FIRST confirmation of a Rs {pending['total']} order, which needs two. "
+                "Do not call any tool; ask them to confirm once more.]")
+    ack = ", high_value_ack=true" if pending.get("requires_high_value_ack") else ""
+    return (f"[App note: the user confirmed the current preview. Call place_order with "
+            f"confirmation_id=\"{pending['confirmation_id']}\"{ack} now. Do not preview again.]")
 
 
 def check_place_order(state: dict, args: dict, turn: TurnContext) -> str | None:

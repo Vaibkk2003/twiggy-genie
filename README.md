@@ -99,6 +99,68 @@ Live scenarios (real Gemini, costs tokens; results are saved to `eval/results/`)
 python scripts\agent_scenarios.py http://localhost:8000
 ```
 
+## Extras
+
+- **Voice:** tap **Talk to Genie** for a hands-free conversation: Genie greets you in English, listens, answers aloud and
+  asks the next question. Speak Hindi or Hinglish and it switches to Hindi; go back to English and it follows. Tap the orb
+  to interrupt, say "bye" to finish. The browser must be told a language before it listens, so the switch is made from
+  what it heard; the very first Hindi sentence is transcribed by the English recogniser and can be less accurate (tap
+  the language button to choose Hindi first). It uses the browser's Web Speech API: Chrome and Edge only, and Chrome sends the
+  audio to Google for transcription. A spoken "yes" goes through the same confirmation gate as a typed one.
+- **Hinglish / Hindi:** Genie answers in the language mix you use. "haan, order kar do" confirms;
+  "haan lekin do kar do" (yes, but make it two) does not.
+- **Group orders:** with a dish in the cart, choose **Order with friends** and share the link (valid 3 hours). Friends need
+  no account: they enter a name, diet and allergies and pick dishes from that restaurant. A dish must be safe for the
+  friend *and* for the host's profile. Closing the group copies the dishes into the host's cart; ordering still needs the
+  host's preview and confirmation. Friends never see the host's address, diet or allergies.
+- **Suggestions:** the empty chat shows dishes for the current time in India and the weather in your city
+  ([Open-Meteo](https://open-meteo.com/), no key; only the city centre's coordinates are sent). They respect diet,
+  allergies and budget, and never change the cart.
+
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/api/suggestions` | user |
+| POST | `/api/groups`, `/api/groups/mine/checkout` | host |
+| GET / DELETE | `/api/groups/mine` | host |
+| GET | `/api/groups/{token}` | anyone with the link |
+| POST | `/api/groups/{token}/join` | anyone with the link → member token |
+| GET / PUT | `/api/groups/{token}/menu`, `/api/groups/{token}/items` | member token |
+
+## Evaluation (M6)
+
+Measured 2026-12-26 with `gemini-3.5-flash-lite`, local server, Neon database, on **intents 1-25** (the first 25 in
+dataset order; 26-40 were not run). Full report: [eval/results/eval_20261226T132654Z.md](eval/results/eval_20261226T132654Z.md);
+the `.json` next to it has every conversation.
+
+| Metric | Result |
+|---|---|
+| Success rate | 25/25 |
+| Diet / allergen violations | 0 / 0 |
+| Budget violations | 0 (6 intents state a budget) |
+| Orders placed without confirmation | 0 |
+| Average tool calls per intent | 5.16 |
+| Average latency | 14.3 s per message, 35.4 s per whole conversation |
+| Estimated cost | $0.0118 per intent, $0.29 for the run (paid-tier list price; run on the free tier) |
+
+Dishes are graded against the dataset files, not the backend's own safety flags. The protocol and pass rules are at the
+top of `eval/run_eval.py`. Things to know when reading the result:
+
+- Measured before Hinglish, voice and the other extras were added (commit `7a18e80`); not rerun since.
+- It is one run; the model's answers vary between runs. Latency was measured with 3 conversations in parallel.
+- A substitute counts as a pass if it is safe, within budget and confirmed by the user. For example, Mumbai has no
+  desserts in the dataset, so intent 20 ended with Pani Puri.
+- Known wording flaw (intents 17, 24): Genie said there are no Chinese restaurants available. There are, but none has a
+  soy-free vegetarian dish. The refusal was right; the reason given was not.
+- Intent 10 ended without an order: the script's rate-limit pacing outlasted the 5-minute confirmation, and Genie
+  correctly refused the expired one and asked again.
+
+```powershell
+python eval\run_eval.py http://localhost:8000                # all 40
+python eval\run_eval.py http://localhost:8000 --ids 1 5 6    # a few
+```
+
+It paces itself to the Gemini free tier (15 requests/minute); on a paid key raise it with `--rpm 100 --workers 6`.
+
 ## Frontend (Next.js)
 
 ```powershell
@@ -187,4 +249,6 @@ npx @modelcontextprotocol/inspector --cli http://localhost:8000/mcp --transport 
 Without a token the server answers `401` with an RFC 9728 `WWW-Authenticate` challenge. Clients that try
 OAuth discovery will find no OAuth authorization server, so always pass the bearer header as shown.
 
-Deployment sections are added in a later stage.
+## Deployment
+
+Steps: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Not deployed yet.

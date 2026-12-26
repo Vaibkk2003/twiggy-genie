@@ -206,3 +206,30 @@ export interface TranscriptEntry {
   metrics?: Metrics | null;
   error?: string | null;
 }
+
+// ---- group orders and suggestions ----------------------------------------------
+
+export interface GroupOrder {
+  status: "open" | "closed" | "cancelled" | "expired";
+  host_name: string;
+  restaurant_name: string;
+  expires_at: string;
+  members: {
+    id: number; name: string; subtotal: number;
+    items: { dish_id: string; name: string; veg_type: VegType; price: number; quantity: number; line_total: number }[];
+  }[];
+  total: number;
+}
+
+export interface HostGroup extends GroupOrder { token: string }
+
+export interface GroupDish {
+  id: string; name: string; veg_type: VegType; spice_level: number; allergens: string[];
+  price: number; rating: number; allowed: boolean; reason: string | null;
+}
+
+export interface Suggestions {
+  slot: string;
+  weather: { temperature_c: number; kind: "rainy" | "hot" | "cold" | "mild" } | null;
+  suggestions: { dish: string; restaurant: string; price: number; eta_minutes: number | null; reason: string; prompt: string }[];
+}

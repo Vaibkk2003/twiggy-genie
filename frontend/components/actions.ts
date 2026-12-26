@@ -6,7 +6,7 @@ export interface Actions {
   busy: boolean;
   preview: Preview | null;     // the pending (confirmable) preview, if any
   confirmClicks: number;       // confirmations already given for it
-  send: (message: string) => void;
+  send: (message: string, voice?: boolean) => void; // voice: Genie answers in short spoken sentences
   confirm: () => void;
   addDish: (dish: Pick<Dish, "id" | "name">) => void;
   showOrders: () => void;

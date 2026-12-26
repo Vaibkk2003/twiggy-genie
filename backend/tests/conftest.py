@@ -32,7 +32,7 @@ from app.main import app  # noqa: E402
 from app.migrate import run_migrations  # noqa: E402
 from app.seed import seed  # noqa: E402
 
-ALL_TABLES = ["conversations", "orders", "confirmations", "cart_items", "addresses", "users", "dishes",
+ALL_TABLES = ["group_items", "group_members", "group_orders", "conversations", "orders", "confirmations", "cart_items", "addresses", "users", "dishes",
               "restaurants", "schema_migrations"]
 
 

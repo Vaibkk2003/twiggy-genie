@@ -79,7 +79,7 @@ export function Workspace({ token, user, onUser, onLogout, onExpired }: {
   // Diet/allergen edits change which cart lines are safe: re-read the cart.
   useEffect(() => { refreshCart(); }, [user.diet, user.allergens, refreshCart]);
 
-  const send = useCallback(async (message: string, action?: { type: "confirm_order"; confirmation_id: string }) => {
+  const send = useCallback(async (message: string, action?: { type: "confirm_order"; confirmation_id: string }, voice = false) => {
     if (busy) return;
     const asstId = uid();
     setMessages((m) => [
@@ -145,7 +145,7 @@ export function Workspace({ token, user, onUser, onLogout, onExpired }: {
     };
 
     try {
-      await streamChat(token, { message, conversation_id: conversationId.current, ...(action ? { action } : {}) }, onEvent, ctrl.signal);
+      await streamChat(token, { message, voice, conversation_id: conversationId.current, ...(action ? { action } : {}) }, onEvent, ctrl.signal);
     } catch (e) {
       if ((e as Error).name === "AbortError") update((m) => ({ ...m, error: "Stopped. Anything Genie already did (like cart changes) still applies." }));
       else if (e instanceof ApiError && e.status === 401) onExpired();
@@ -183,11 +183,11 @@ export function Workspace({ token, user, onUser, onLogout, onExpired }: {
 
   const actions: Actions = useMemo(() => ({
     busy, preview, confirmClicks,
-    send: (m: string) => {
+    send: (m: string, voice?: boolean) => {
       // A typed "yes" also counts as a confirmation on the server (agent/policy.py); mirror it for the button label.
       if (preview && /^(yes|yeah|yep|yup|ok|okay|sure|confirm|go ahead|proceed|place it|do it)\b/i.test(m.trim())) setConfirmClicks((c) => c + 1);
       setDrawer(false);
-      void send(m);
+      void send(m, undefined, voice);
     },
     confirm: () => {
       if (!preview) return;
@@ -225,7 +225,7 @@ export function Workspace({ token, user, onUser, onLogout, onExpired }: {
         </header>
 
         <main className="layout">
-          <Chat user={user} messages={messages} status={status} onStop={() => abort.current?.abort()} />
+          <Chat token={token} user={user} messages={messages} status={status} onStop={() => abort.current?.abort()} />
 
           <aside className={drawer ? "side open" : "side"} aria-label="Cart and orders">
             <div className="side-tabs" role="tablist">
@@ -237,7 +237,8 @@ export function Workspace({ token, user, onUser, onLogout, onExpired }: {
             </div>
             <div className="side-body">
               {panel === "cart"
-                ? <CartPanel cart={cart} loading={cartLoading} onQuantity={setQuantity} onClear={clearCart} />
+                ? <CartPanel token={token} cart={cart} loading={cartLoading} onQuantity={setQuantity} onClear={clearCart}
+                    onCart={(c) => { setCart(c); setPreview(null); }} onError={handleError} />
                 : <OrdersPanel token={token} version={ordersVersion} onError={handleError} />}
             </div>
           </aside>

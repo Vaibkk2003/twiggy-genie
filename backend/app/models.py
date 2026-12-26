@@ -140,3 +140,42 @@ class Conversation(Base):
     state: Mapped[dict] = mapped_column(JSONB, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class GroupOrder(Base):
+    __tablename__ = "group_orders"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    token: Mapped[str] = mapped_column(String(64), unique=True)
+    host_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    restaurant_id: Mapped[str] = mapped_column(ForeignKey("restaurants.id"))
+    status: Mapped[str] = mapped_column(String(10))  # open | closed | cancelled
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    host: Mapped[User] = relationship()
+    restaurant: Mapped[Restaurant] = relationship()
+    members: Mapped[list["GroupMember"]] = relationship(order_by="GroupMember.id")
+
+
+class GroupMember(Base):
+    __tablename__ = "group_members"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    group_id: Mapped[int] = mapped_column(ForeignKey("group_orders.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(String(40))
+    diet: Mapped[str] = mapped_column(String(20))
+    allergens: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
+    secret_hash: Mapped[str] = mapped_column(String(64), unique=True)
+
+    items: Mapped[list["GroupItem"]] = relationship(order_by="GroupItem.dish_id")
+
+
+class GroupItem(Base):
+    __tablename__ = "group_items"
+
+    member_id: Mapped[int] = mapped_column(ForeignKey("group_members.id", ondelete="CASCADE"), primary_key=True)
+    dish_id: Mapped[str] = mapped_column(ForeignKey("dishes.id"), primary_key=True)
+    quantity: Mapped[int] = mapped_column(Integer)
+
+    dish: Mapped[Dish] = relationship()

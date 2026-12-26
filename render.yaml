@@ -1,0 +1,32 @@
+# Render Blueprint: backend API + Genie agent + MCP server (one web service).
+# Render dashboard -> New -> Blueprint -> pick this repository. Values marked `sync: false` are asked for there.
+services:
+  - type: web
+    name: twiggy-genie-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # Migrations are safe to re-run; the dataset is already seeded in Neon.
+    startCommand: python -m app.migrate && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    # Not /health: that queries the database, and constant checks would keep Neon from sleeping.
+    healthCheckPath: /docs
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS        # your Vercel URL, e.g. https://twiggy-genie.vercel.app
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_PRICE_INPUT_PER_M
+        value: "0.30"
+      - key: GEMINI_PRICE_OUTPUT_PER_M
+        value: "2.50"
+      # PUBLIC_BASE_URL is not needed: the app falls back to RENDER_EXTERNAL_URL, which Render sets.

@@ -1,4 +1,4 @@
-import type { AgentEvent, Cart, Order, TokenOut, TranscriptEntry, User } from "./types";
+import type { AgentEvent, Cart, GroupDish, GroupOrder, HostGroup, Order, Suggestions, TokenOut, TranscriptEntry, User } from "./types";
 
 export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000").replace(/\/$/, "");
 
@@ -66,6 +66,19 @@ export const endpoints = {
   orders: (token: string) => api<{ orders: Order[] }>("/api/orders", { token }),
   cancelOrder: (token: string, id: number) =>
     api<Order>(`/api/orders/${id}/cancel`, { token, body: { reason: "Cancelled by customer in the web app" } }),
+  suggestions: (token: string) => api<Suggestions>("/api/suggestions", { token }),
+  // group orders: host
+  myGroup: (token: string) => api<HostGroup | null>("/api/groups/mine", { token }),
+  createGroup: (token: string) => api<HostGroup>("/api/groups", { token, method: "POST" }),
+  checkoutGroup: (token: string) => api<Cart>("/api/groups/mine/checkout", { token, method: "POST" }),
+  cancelGroup: (token: string) => api<void>("/api/groups/mine", { token, method: "DELETE" }),
+  // group orders: friend (link token in the path, member token as the bearer token)
+  group: (link: string) => api<GroupOrder>(`/api/groups/${encodeURIComponent(link)}`),
+  joinGroup: (link: string, body: { name: string; diet: string; allergens: string[] }) =>
+    api<{ member_id: number; member_token: string }>(`/api/groups/${encodeURIComponent(link)}/join`, { body }),
+  groupMenu: (link: string, member: string) => api<GroupDish[]>(`/api/groups/${encodeURIComponent(link)}/menu`, { token: member }),
+  setGroupItem: (link: string, member: string, dish_id: string, quantity: number) =>
+    api<GroupOrder>(`/api/groups/${encodeURIComponent(link)}/items`, { token: member, method: "PUT", body: { dish_id, quantity } }),
   conversation: (token: string, id: string) =>
     api<{ id: string; transcript: TranscriptEntry[]; pending_confirmation_id: string | null }>(
       `/api/agent/conversations/${encodeURIComponent(id)}`, { token }),
@@ -74,7 +87,7 @@ export const endpoints = {
 /** POST /api/agent/chat and call onEvent for each Server-Sent Event as it arrives. */
 export async function streamChat(
   token: string,
-  body: { message: string; conversation_id: string | null; action?: { type: "confirm_order"; confirmation_id: string } },
+  body: { message: string; voice?: boolean; conversation_id: string | null; action?: { type: "confirm_order"; confirmation_id: string } },
   onEvent: (e: AgentEvent) => void,
   signal: AbortSignal,
 ): Promise<void> {

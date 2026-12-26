@@ -32,6 +32,32 @@ def test_non_confirmations(text):
     assert not policy.is_explicit_confirmation(text)
 
 
+@pytest.mark.parametrize("text", ["haan, order kar do", "Haan ji", "theek hai", "thik hai kar do", "ok kar do",
+                                  "haan bhai order kar do", "order kar do", "bilkul, place kar do", "yes kar do",
+                                  "ji haan, order kar dijiye"])
+def test_hinglish_confirmations(text):
+    assert policy.is_explicit_confirmation(text)
+
+
+# "do" is both "two" and "give": an edit must never pass as a yes
+@pytest.mark.parametrize("text", ["haan lekin do kar do", "haan do kar do", "yes do kar do", "haan but make it two",
+                                  "nahi", "haan nahi", "ok nahi chahiye", "order mat karo", "haan ek aur",
+                                  "haan par teekha kam", "ruko", "theek hai lekin address badal do",
+                                  "haan aur ek lassi bhi", "kya order kar doon", "haan teen kar do", "haan baad mein"])
+def test_hinglish_non_confirmations(text):
+    assert not policy.is_explicit_confirmation(text)
+
+
+def test_public_url_falls_back_to_render(monkeypatch):
+    from app.config import Settings
+    env = {"database_url": "postgresql://u:p@h/d", "jwt_secret": "x" * 40}
+    monkeypatch.delenv("PUBLIC_BASE_URL", raising=False)
+    monkeypatch.setenv("RENDER_EXTERNAL_URL", "https://demo.onrender.com/")
+    assert Settings(_env_file=None, **env).public_base_url == "https://demo.onrender.com"
+    monkeypatch.setenv("PUBLIC_BASE_URL", "https://custom.example")
+    assert Settings(_env_file=None, **env).public_base_url == "https://custom.example"
+
+
 def _preview(cid="C1", total=500, high=False):
     return {"confirmation_id": cid, "total": total, "requires_high_value_ack": high, "high_value_threshold": 2000}
 
