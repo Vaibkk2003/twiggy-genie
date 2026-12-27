@@ -3,10 +3,45 @@
 AI-powered food ordering in natural language, via a web chat (Gemini agent) and a remote MCP server
 usable from Claude Desktop, Cursor and MCP Inspector.
 
-> 🚧 Work in progress. See [docs/CHECKLIST.md](docs/CHECKLIST.md) for honest feature status.
-
 - Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
+- AI usage log: [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md)
+- Detailed checklist with evidence: [docs/CHECKLIST.md](docs/CHECKLIST.md)
 - Dataset notes: [docs/DATASET.md](docs/DATASET.md)
+
+**Live:** [twiggy-genie-delta-neon.vercel.app](https://twiggy-genie-delta-neon.vercel.app) · **API docs:** [https://twiggy-genie-api-e90y.onrender.com/docs](https://twiggy-genie-api-e90y.onrender.com/docs) · **MCP server:** `https://twiggy-genie-api-e90y.onrender.com/mcp`
+
+The free backend sleeps when idle, so the first visit can take about a minute.
+
+## Try it (test access)
+
+No shared password is needed; every tester gets a private account.
+
+- **Website:** open the live link, stay on **Try instantly**, choose a diet, allergies and city, and press **Start ordering**.
+  You can also use **Sign up** with any email address (no verification mail is sent).
+- **API / MCP token** (PowerShell):
+
+```powershell
+(Invoke-RestMethod -Method Post https://twiggy-genie-api-e90y.onrender.com/api/eval/token -ContentType 'application/json' -Body '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru"}').access_token
+```
+
+Things to ask Genie: "Something spicy under ₹300 that arrives in 30 minutes", then "make it two", then "yes, place it".
+Orders are simulated: no payment and no real food.
+
+## Feature status
+
+| Requirement | Status |
+|---|---|
+| M1 Accounts, addresses, diet, allergens, budget, `POST /api/eval/token` | ✅ |
+| M2 Search, menus, ETA, cart, orders, tracking, cancellation | ✅ |
+| M3 Remote MCP server, 8 tools, bearer auth | ✅ tested with MCP Inspector (local) and the official Python client (live). Claude Desktop and Cursor: ⬜ not tested |
+| M4 Genie agent: multi-turn edits, tool traces, live cart, preview and confirmation | ✅ |
+| M5 Guardrails in code: diet, allergens, second confirmation over ₹2,000, prompt injection | ✅ |
+| M6 Evaluation | ✅ 25/25 on intents 1-25, measured before the extras; 26-40 not run |
+| Extras: Hinglish, group orders, time and weather suggestions | ✅ |
+| Extra: hands-free voice in English and Hindi | ✅ Chrome and Edge only |
+
+**Known limits:** the backend sleeps when idle (first request up to about a minute). The Gemini free tier allows 15
+requests a minute and 500 a day for all users together; when it runs out Genie says so and chat pauses until the reset.
 
 ## Local setup (Windows PowerShell)
 
@@ -17,7 +52,7 @@ limit breaks `pip` and `npm` installs in deep folders.
 python -m venv $HOME\.venvs\twiggy-genie
 & $HOME\.venvs\twiggy-genie\Scripts\Activate.ps1
 pip install -r backend\requirements.txt
-Copy-Item .env.example backend\.env   # then fill in DATABASE_URL and JWT_SECRET
+Copy-Item .env.example backend\.env   # then fill in DATABASE_URL, JWT_SECRET and GEMINI_API_KEY
 ```
 
 Generate a JWT secret:
@@ -56,7 +91,7 @@ $r.access_token
 Invoke-RestMethod http://localhost:8000/api/me -Headers @{ Authorization = "Bearer $($r.access_token)" }
 ```
 
-## API (so far)
+## API
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
@@ -233,7 +268,7 @@ npx @modelcontextprotocol/inspector --cli http://localhost:8000/mcp --transport 
 
 ```json
 { "mcpServers": { "twiggy-genie": {
-    "url": "https://<your-backend>/mcp",
+    "url": "https://twiggy-genie-api-e90y.onrender.com/mcp",
     "headers": { "Authorization": "Bearer <token>" } } } }
 ```
 
@@ -242,7 +277,7 @@ npx @modelcontextprotocol/inspector --cli http://localhost:8000/mcp --transport 
 ```json
 { "mcpServers": { "twiggy-genie": {
     "command": "npx",
-    "args": ["mcp-remote", "https://<your-backend>/mcp", "--header", "Authorization:${AUTH_HEADER}"],
+    "args": ["mcp-remote", "https://twiggy-genie-api-e90y.onrender.com/mcp", "--header", "Authorization:${AUTH_HEADER}"],
     "env": { "AUTH_HEADER": "Bearer <token>" } } } }
 ```
 
@@ -251,4 +286,4 @@ OAuth discovery will find no OAuth authorization server, so always pass the bear
 
 ## Deployment
 
-Steps: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Not deployed yet.
+Live on Vercel (website), Render (API, agent and MCP server) and Neon (database). Steps: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).

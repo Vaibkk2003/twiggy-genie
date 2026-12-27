@@ -87,7 +87,7 @@ export function VoiceMode({ messages, onClose }: { messages: ChatMessage[]; onCl
     } else if (!busy && wasBusy.current) {
       const last = messages[messages.length - 1];
       const text = last?.parts.map((p) => (p.kind === "text" ? p.text : "")).join("\n").trim();
-      say(last?.error || !text ? TEXT[langRef.current].error : text);
+      say(last?.error || text || TEXT[langRef.current].error);
     }
     wasBusy.current = busy;
   }, [busy, messages, say]);

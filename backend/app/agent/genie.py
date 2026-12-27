@@ -112,6 +112,19 @@ def compact_history(contents: list[types.Content]) -> None:
                     fr.response = {"earlier_result_truncated": text[:HISTORY_RESULT_CHARS]}
 
 
+def _is_rate_limit(e: Exception) -> bool:
+    return isinstance(e, genai_errors.ClientError) and getattr(e, "code", None) == 429
+
+
+def user_error(e: Exception) -> str:
+    """What the user reads. Details stay in the server log."""
+    if _is_rate_limit(e):
+        if "PerDay" in str(e):
+            return "Genie has reached today's AI limit, so chat is paused until it resets. Your cart is saved."
+        return "Genie is very busy right now. Please wait a minute and try again. Your cart is saved."
+    return "Genie hit a problem and didn't finish that. Please try again."
+
+
 async def _stream_model(contents: list[types.Content], config: types.GenerateContentConfig, metrics: Metrics):
     """One model call with retries on transient failures. Yields ("text", str) and finally ("parts", list)."""
     s = get_settings()
@@ -138,8 +151,9 @@ async def _stream_model(contents: list[types.Content], config: types.GenerateCon
             yield "parts", parts
             return
         except RETRYABLE + (genai_errors.ClientError,) as e:
-            is_rate_limit = isinstance(e, genai_errors.ClientError) and getattr(e, "code", None) == 429
-            if emitted or attempt == 2 or not (isinstance(e, RETRYABLE) or is_rate_limit):
+            is_rate_limit = _is_rate_limit(e)
+            daily = is_rate_limit and "PerDay" in str(e)  # waiting a few seconds won't help
+            if emitted or attempt == 2 or daily or not (isinstance(e, RETRYABLE) or is_rate_limit):
                 raise
             metrics.retries += 1
             await asyncio.sleep(2 * (attempt + 1) * (3 if is_rate_limit else 1))
@@ -220,7 +234,7 @@ async def run_turn(*, token: str, profile: dict, conv: ConversationData, message
             types.Content(role="model", parts=[types.Part.from_text(
                 text="(Sorry, I hit a technical problem on that request and did not finish it.)")]),
         ]
-        yield {"type": "error", "message": f"Genie hit a problem: {type(e).__name__}: {str(e)[:300]}"}
+        yield {"type": "error", "message": user_error(e), "code": 429 if _is_rate_limit(e) else 500}
 
     conv.contents = [c.model_dump(mode="json", exclude_none=True) for c in contents]
     yield {"type": "done", "metrics": metrics.to_dict()}

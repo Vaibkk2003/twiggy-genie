@@ -19,7 +19,7 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
-      - key: CORS_ORIGINS        # your Vercel URL, e.g. https://twiggy-genie.vercel.app
+      - key: CORS_ORIGINS        # your Vercel URL, e.g. https://twiggy-genie-delta-neon.vercel.app
         sync: false
       - key: JWT_SECRET
         generateValue: true

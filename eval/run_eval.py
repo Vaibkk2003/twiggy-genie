@@ -145,7 +145,7 @@ class Session:
             "tool_args": [{"name": e["name"], "args": e["args"]} for e in events if e["type"] == "tool_call"],
             "previews": [e["preview"] for e in events if e["type"] == "preview"],
             "carts": [e["cart"] for e in events if e["type"] == "cart" and e["cart"]],
-            "error": next((e["message"] for e in events if e["type"] == "error"), None),
+            "error": next((f"{e['message']} [{e.get('code')}]" for e in events if e["type"] == "error"), None),
             "latency_s": round(latency, 2),
             "metrics": next((e["metrics"] for e in events if e["type"] == "done"), None),
             # Read back from the API rather than trusting the chat stream:

@@ -254,6 +254,17 @@ def test_voice_changes_only_the_style_of_the_prompt():
     assert "Devanagari" in system_prompt(profile, voice=True) and "VOICE CONVERSATION" not in system_prompt(profile)
 
 
+def test_limit_errors_are_readable_and_say_which_limit():
+    from google.genai import errors
+    from app.agent.genie import user_error
+    def err(quota):
+        return errors.ClientError(429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "message": "quota",
+                                                  "details": [{"violations": [{"quotaId": quota}]}]}})
+    assert "today" in user_error(err("GenerateRequestsPerDayPerProjectPerModel-FreeTier"))
+    assert "a minute" in user_error(err("GenerateRequestsPerMinutePerProjectPerModel-FreeTier"))
+    assert "secret" not in user_error(RuntimeError("secret detail"))
+
+
 # ---- spoken Hindi (Devanagari) confirmations ------------------------------------------------------
 @pytest.mark.parametrize("text", ["हाँ", "हां, ऑर्डर कर दो", "जी हाँ ऑर्डर कर दीजिए।", "ठीक है"])
 def test_devanagari_confirmations(text):

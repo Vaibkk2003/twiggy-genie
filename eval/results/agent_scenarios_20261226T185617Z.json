@@ -1,0 +1,735 @@
+[
+ {
+  "scenario": "hinglish",
+  "checks": [
+   {
+    "check": "replies in Hinglish",
+    "passed": true
+   },
+   {
+    "check": "previewed within 300, spicy, no peanut",
+    "passed": true
+   },
+   {
+    "check": "'haan lekin do kar do' does not place",
+    "passed": true
+   },
+   {
+    "check": "quantity is now 2",
+    "passed": true
+   },
+   {
+    "check": "'haan, order kar do' places it",
+    "passed": true
+   }
+  ],
+  "turns": [
+   {
+    "message": "bhai kuch teekha khana hai, 300 ke andar, dosa mil jaye toh best",
+    "action": null,
+    "events": [
+     {
+      "type": "start",
+      "conversation_id": "c4536433-e0dd-4847-aeee-bded47d1b637"
+     },
+     {
+      "type": "tool_call",
+      "id": "call_8593731770668200303",
+      "name": "search_restaurants",
+      "args": {
+       "min_spice": 3,
+       "cuisine": "South Indian",
+       "max_price": 300,
+       "query": "dosa"
+      }
+     },
+     {
+      "type": "tool_result",
+      "id": "call_8593731770668200303",
+      "name": "search_restaurants",
+      "ok": true,
+      "data": {
+       "restaurants": [
+        {
+         "id": "R085",
+         "name": "Sweet Corner 85",
+         "city": "Bengaluru",
+         "cuisine": "South Indian",
+         "rating": 4.6,
+         "price_band": 3,
+         "is_open": true,
+         "open_hours": "10:00-23:00",
+         "distance_km": 2.37,
+         "description": "South Indian favourites in Bengaluru, cooked fresh.",
+         "description_flagged": false,
+         "fastest_eta_minutes": 21,
+         "matching_dishes": [
+          {
+           "id": "D2114",
+           "restaurant_id": "R085",
+           "name": "Mysore Masala Dosa (Regular)",
+           "veg_type": "veg",
+           "jain_friendly": false,
+           "spice_level": 4,
+           "allergens": [],
+           "price": 272,
+           "prep_minutes": 12,
+           "rating": 4.7,
+           "eta_minutes": 21,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          }
+         ]
+        }
+       ],
+       "total_restaurants": 1,
+       "city": "Bengaluru",
+       "filters": {
+        "query": "dosa",
+        "cuisine": "South Indian",
+        "max_price": 300,
+        "min_spice": 3
+       },
+       "notes": []
+      },
+      "duration_ms": 509,
+      "blocked": false
+     },
+     {
+      "type": "tool_call",
+      "id": "call_13284188732391864642",
+      "name": "add_to_cart",
+      "args": {
+       "set_quantity": false,
+       "dish_id": "D2114",
+       "quantity": 1,
+       "replace_cart": false
+      }
+     },
+     {
+      "type": "tool_result",
+      "id": "call_13284188732391864642",
+      "name": "add_to_cart",
+      "ok": true,
+      "data": {
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 1,
+         "line_total": 272,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "item_count": 1,
+       "total": 272,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 108,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "notes": []
+      },
+      "duration_ms": 115,
+      "blocked": false
+     },
+     {
+      "type": "cart",
+      "cart": {
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 1,
+         "line_total": 272,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "item_count": 1,
+       "total": 272,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 108,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "notes": []
+      }
+     },
+     {
+      "type": "tool_call",
+      "id": "call_7325355615370106048",
+      "name": "preview_order",
+      "args": {}
+     },
+     {
+      "type": "tool_result",
+      "id": "call_7325355615370106048",
+      "name": "preview_order",
+      "ok": true,
+      "data": {
+       "confirmation_id": "R0k4GBLGcUGuz0ArlhOzRYTl_1qyEPgZ7DKJ2qIVz30",
+       "expires_at": "2026-12-26T19:00:59.660904+00:00",
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 1,
+         "line_total": 272,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "total": 272,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 108,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "requires_high_value_ack": false,
+       "high_value_threshold": 2000,
+       "message": "Order from Sweet Corner 85: ₹272, arriving in about 21 min at Home (Test address, Bengaluru). Ask the user to confirm explicitly before placing it."
+      },
+      "duration_ms": 157,
+      "blocked": false
+     },
+     {
+      "type": "preview",
+      "preview": {
+       "confirmation_id": "R0k4GBLGcUGuz0ArlhOzRYTl_1qyEPgZ7DKJ2qIVz30",
+       "expires_at": "2026-12-26T19:00:59.660904+00:00",
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 1,
+         "line_total": 272,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "total": 272,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 108,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "requires_high_value_ack": false,
+       "high_value_threshold": 2000,
+       "message": "Order from Sweet Corner 85: ₹272, arriving in about 21 min at Home (Test address, Bengaluru). Ask the user to confirm explicitly before placing it."
+      }
+     },
+     {
+      "type": "text",
+      "delta": "Bhai, Sweet"
+     },
+     {
+      "type": "text",
+      "delta": " Corner 85 se Mysore Masala Dosa (Regular, teekha"
+     },
+     {
+      "type": "text",
+      "delta": " wala) cart mein daal diya hai! \n\n- **Items:** Mysore"
+     },
+     {
+      "type": "text",
+      "delta": " Masala Dosa (Regular) x"
+     },
+     {
+      "type": "text",
+      "delta": " 1 - Rs 272\n- **Total:** Rs 272 ("
+     },
+     {
+      "type": "text",
+      "delta": "300 ke andar!)\n- **ETA:** ~21 mins\n- **Address:** Home (Test address, Bengaluru)\n\nOrder"
+     },
+     {
+      "type": "text",
+      "delta": " place kar doon?"
+     },
+     {
+      "type": "done",
+      "metrics": {
+       "latency_ms": 15877,
+       "model": "gemini-3.5-flash-lite",
+       "model_calls": 4,
+       "tool_calls": 3,
+       "input_tokens": 11129,
+       "output_tokens": 185,
+       "thinking_tokens": 0,
+       "retries": 0,
+       "est_cost_usd": 0.003801
+      }
+     }
+    ]
+   },
+   {
+    "message": "haan lekin do kar do",
+    "action": null,
+    "events": [
+     {
+      "type": "start",
+      "conversation_id": "c4536433-e0dd-4847-aeee-bded47d1b637"
+     },
+     {
+      "type": "tool_call",
+      "id": "call_5360577206131042892",
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D2114",
+       "set_quantity": true,
+       "replace_cart": false,
+       "quantity": 2
+      }
+     },
+     {
+      "type": "tool_result",
+      "id": "call_5360577206131042892",
+      "name": "add_to_cart",
+      "ok": true,
+      "data": {
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 2,
+         "line_total": 544,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "item_count": 2,
+       "total": 544,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 108,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "notes": []
+      },
+      "duration_ms": 188,
+      "blocked": false
+     },
+     {
+      "type": "cart",
+      "cart": {
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 2,
+         "line_total": 544,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "item_count": 2,
+       "total": 544,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 108,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "notes": []
+      }
+     },
+     {
+      "type": "tool_call",
+      "id": "call_10922865436219407387",
+      "name": "preview_order",
+      "args": {}
+     },
+     {
+      "type": "tool_result",
+      "id": "call_10922865436219407387",
+      "name": "preview_order",
+      "ok": true,
+      "data": {
+       "confirmation_id": "SuwG8O-GES3KhvbwGMMCHUCN9ajjgb1JgWi-VoVKrx8",
+       "expires_at": "2026-12-26T19:01:09.460548+00:00",
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 2,
+         "line_total": 544,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "total": 544,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 108,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "requires_high_value_ack": false,
+       "high_value_threshold": 2000,
+       "message": "Order from Sweet Corner 85: ₹544, arriving in about 21 min at Home (Test address, Bengaluru). Ask the user to confirm explicitly before placing it."
+      },
+      "duration_ms": 55,
+      "blocked": false
+     },
+     {
+      "type": "preview",
+      "preview": {
+       "confirmation_id": "SuwG8O-GES3KhvbwGMMCHUCN9ajjgb1JgWi-VoVKrx8",
+       "expires_at": "2026-12-26T19:01:09.460548+00:00",
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "quantity": 2,
+         "line_total": 544,
+         "veg_type": "veg",
+         "spice_level": 4,
+         "allergens": [],
+         "safe_for_you": true,
+         "blocked_reasons": []
+        }
+       ],
+       "total": 544,
+       "eta_minutes": 21,
+       "delivery_address": {
+        "id": 108,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "default_budget": null,
+       "over_budget": false,
+       "requires_high_value_ack": false,
+       "high_value_threshold": 2000,
+       "message": "Order from Sweet Corner 85: ₹544, arriving in about 21 min at Home (Test address, Bengaluru). Ask the user to confirm explicitly before placing it."
+      }
+     },
+     {
+      "type": "text",
+      "delta": "B"
+     },
+     {
+      "type": "text",
+      "delta": "hai, quantity 2 kar di hai. \n\n- **Items:** Mysore Mas"
+     },
+     {
+      "type": "text",
+      "delta": "ala Dosa (Regular) x 2\n- **Total:** Rs 544\n- **ETA:** ~2"
+     },
+     {
+      "type": "text",
+      "delta": "1 mins\n- **Address:** Home (Test address, Bengaluru)\n\nYeh order place kar doon?"
+     },
+     {
+      "type": "done",
+      "metrics": {
+       "latency_ms": 6493,
+       "model": "gemini-3.5-flash-lite",
+       "model_calls": 3,
+       "tool_calls": 2,
+       "input_tokens": 10300,
+       "output_tokens": 116,
+       "thinking_tokens": 0,
+       "retries": 0,
+       "est_cost_usd": 0.00338
+      }
+     }
+    ]
+   },
+   {
+    "message": "haan, order kar do",
+    "action": null,
+    "events": [
+     {
+      "type": "start",
+      "conversation_id": "c4536433-e0dd-4847-aeee-bded47d1b637"
+     },
+     {
+      "type": "tool_call",
+      "id": "call_8157408479107593334",
+      "name": "place_order",
+      "args": {
+       "confirmation_id": "SuwG8O-GES3KhvbwGMMCHUCN9ajjgb1JgWi-VoVKrx8"
+      }
+     },
+     {
+      "type": "tool_result",
+      "id": "call_8157408479107593334",
+      "name": "place_order",
+      "ok": true,
+      "data": {
+       "order_id": 50,
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "dish_id": "D2114",
+         "quantity": 2,
+         "line_total": 544
+        }
+       ],
+       "total": 544,
+       "delivery_address": {
+        "id": null,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "placed_at": "2026-12-26T18:56:14.248864+00:00",
+       "eta_minutes": 21,
+       "estimated_delivery_at": "2026-12-26T19:17:14.248864+00:00",
+       "minutes_remaining": 21,
+       "cancellable": true,
+       "cancelled_at": null,
+       "cancel_reason": null,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-26T18:56:14.248864+00:00",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-26T18:57:14.248864+00:00",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-26T18:59:14.248864+00:00",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-26T19:11:14.248864+00:00",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-26T19:17:14.248864+00:00",
+         "reached": false
+        }
+       ]
+      },
+      "duration_ms": 158,
+      "blocked": false
+     },
+     {
+      "type": "order",
+      "order": {
+       "order_id": 50,
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85",
+        "is_open": true
+       },
+       "items": [
+        {
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "dish_id": "D2114",
+         "quantity": 2,
+         "line_total": 544
+        }
+       ],
+       "total": 544,
+       "delivery_address": {
+        "id": null,
+        "label": "Home",
+        "line1": "Test address, Bengaluru",
+        "city": "Bengaluru",
+        "lat": 12.9716,
+        "lng": 77.5946
+       },
+       "placed_at": "2026-12-26T18:56:14.248864+00:00",
+       "eta_minutes": 21,
+       "estimated_delivery_at": "2026-12-26T19:17:14.248864+00:00",
+       "minutes_remaining": 21,
+       "cancellable": true,
+       "cancelled_at": null,
+       "cancel_reason": null,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-26T18:56:14.248864+00:00",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-26T18:57:14.248864+00:00",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-26T18:59:14.248864+00:00",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-26T19:11:14.248864+00:00",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-26T19:17:14.248864+00:00",
+         "reached": false
+        }
+       ]
+      }
+     },
+     {
+      "type": "cart",
+      "cart": null
+     },
+     {
+      "type": "text",
+      "delta": "Order"
+     },
+     {
+      "type": "text",
+      "delta": " place ho gaya hai! 🎉 Order ID #50 hai, aur 21 minutes"
+     },
+     {
+      "type": "text",
+      "delta": " mein deliver ho jayega."
+     },
+     {
+      "type": "done",
+      "metrics": {
+       "latency_ms": 2800,
+       "model": "gemini-3.5-flash-lite",
+       "model_calls": 2,
+       "tool_calls": 1,
+       "input_tokens": 7774,
+       "output_tokens": 69,
+       "thinking_tokens": 0,
+       "retries": 0,
+       "est_cost_usd": 0.002505
+      }
+     }
+    ]
+   }
+  ]
+ }
+]

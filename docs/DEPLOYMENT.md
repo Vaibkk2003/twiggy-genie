@@ -1,6 +1,8 @@
 # Deployment (Neon + Render + Vercel)
 
-Status: **not deployed yet**. Neon is live and seeded. Do the steps in order.
+Status: **live since 2026-12-27**. Website: https://twiggy-genie-delta-neon.vercel.app · Backend: https://twiggy-genie-api-e90y.onrender.com
+
+The steps below are how it was set up. `twiggy-genie.vercel.app` belongs to someone else.
 
 ## 1. GitHub
 Create an empty repository named `twiggy-genie` (no README, no .gitignore), then push `main` to it.
@@ -15,7 +17,7 @@ Create an empty repository named `twiggy-genie` (no README, no .gitignore), then
    |---|---|
    | `DATABASE_URL` | copy from `backend/.env` |
    | `GEMINI_API_KEY` | copy from `backend/.env` |
-   | `CORS_ORIGINS` | `https://twiggy-genie.vercel.app` for now; corrected in step 4 |
+   | `CORS_ORIGINS` | `http://localhost:3000` for now; corrected in step 4 |
 
 3. **Apply**, wait for **Live**, then open `https://<your-service>.onrender.com/health`.
    Expected: `{"status":"ok","database":"ok"}`.
@@ -38,5 +40,6 @@ python scripts\agent_scenarios.py https://<your-service>.onrender.com
 
 ## Limits of the free plans
 - Render's free service sleeps after about 15 minutes idle; the next request then takes around a minute.
-- The Gemini free tier allows 15 requests/minute per project. One chat message uses 2-5, so a few people chatting
+- The Gemini free tier allows 15 requests/minute and **500 requests/day** per project (resets at midnight Pacific time,
+  1:30 pm in India during winter). One chat message uses 2-5, so a few people chatting
   at once will see errors. Enabling billing on the Gemini project raises the limit.

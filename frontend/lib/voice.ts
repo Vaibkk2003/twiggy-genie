@@ -81,13 +81,33 @@ export function speakable(text: string): string {
     .trim();
 }
 
+const isSmooth = (v: SpeechSynthesisVoice) => /natural|online|google/i.test(v.name);
+const FEMALE = /neerja|swara|aria|jenny|sonia|libby|female|heera|kalpana|zira|susan|hazel/i;
+const chosen: Partial<Record<VoiceLang, SpeechSynthesisVoice>> = {}; // one voice per language for the whole visit
+
+/** Smooth voices first, whatever their accent: Windows' built-in Indian voices sound robotic. */
 function pickVoice(lang: VoiceLang) {
+  if (chosen[lang]) return chosen[lang];
   const score = (v: SpeechSynthesisVoice) => {
     const l = v.lang.replace("_", "-");
     if (l.slice(0, 2) !== lang.slice(0, 2)) return -1;
-    return (l === lang ? 4 : 0) + (/natural|online/i.test(v.name) ? 3 : 0) + (/google/i.test(v.name) ? 2 : 0);
+    return (/natural|online/i.test(v.name) ? 20 : 0) + (/google/i.test(v.name) ? 10 : 0) + (l === lang ? 4 : 0) + (FEMALE.test(v.name) ? 2 : 0);
   };
-  return window.speechSynthesis.getVoices().map((v) => [score(v), v] as const).filter(([s]) => s >= 0).sort((a, b) => b[0] - a[0])[0]?.[1];
+  const best = window.speechSynthesis.getVoices().map((v) => [score(v), v] as const).filter(([n]) => n >= 0).sort((a, b) => b[0] - a[0])[0]?.[1];
+  if (best && isSmooth(best)) chosen[lang] = best;
+  return best;
+}
+
+let waited = false;
+/** Browsers load the smooth online voices a moment after the page: wait for them once, 1.5 s at most. */
+function whenVoicesReady(run: () => void): () => void {
+  const synth = window.speechSynthesis;
+  if (waited || synth.getVoices().some(isSmooth)) { run(); return () => {}; }
+  const stop = () => { clearInterval(check); clearTimeout(limit); };
+  const go = () => { stop(); waited = true; run(); };
+  const check = setInterval(() => { if (synth.getVoices().some(isSmooth)) go(); }, 100);
+  const limit = setTimeout(go, 1500);
+  return stop;
 }
 
 export function stopSpeaking() {
@@ -100,21 +120,24 @@ export function speak(text: string, onDone: () => void, onWord?: () => void): ()
   synth.cancel();
   // Sentence by sentence: Chrome cuts off single long utterances.
   const parts = (speakable(text).match(/[^.!?।]+[.!?।]*(?:\d+[^.!?।]*[.!?।]*)*/g) ?? []).map((p) => p.trim()).filter(Boolean);
-  for (const p of parts) {
-    const u = new SpeechSynthesisUtterance(p);
-    const lang: VoiceLang = /[\u0900-\u097F]/.test(p) ? "hi-IN" : "en-IN";
-    u.lang = lang;
-    const voice = pickVoice(lang);
-    if (voice) u.voice = voice;
-    u.rate = 1.05;
-    u.onboundary = () => onWord?.();
-    synth.speak(u);
-  }
-  // Polling, because browsers sometimes never fire "end".
-  let quiet = 0;
-  const timer = setInterval(() => {
-    quiet = synth.speaking || synth.pending ? 0 : quiet + 1;
-    if (quiet >= 2) { clearInterval(timer); onDone(); }
-  }, 200);
-  return () => { clearInterval(timer); synth.cancel(); };
+  let timer: ReturnType<typeof setInterval> | undefined;
+  const stopWaiting = whenVoicesReady(() => {
+    for (const p of parts) {
+      const u = new SpeechSynthesisUtterance(p);
+      const lang: VoiceLang = /[\u0900-\u097F]/.test(p) ? "hi-IN" : "en-IN";
+      u.lang = lang;
+      const voice = pickVoice(lang);
+      if (voice) u.voice = voice;
+      u.rate = 1;
+      u.onboundary = () => onWord?.();
+      synth.speak(u);
+    }
+    // Polling, because browsers sometimes never fire "end".
+    let quiet = 0;
+    timer = setInterval(() => {
+      quiet = synth.speaking || synth.pending ? 0 : quiet + 1;
+      if (quiet >= 2) { clearInterval(timer); onDone(); }
+    }, 200);
+  });
+  return () => { stopWaiting(); clearInterval(timer); synth.cancel(); };
 }

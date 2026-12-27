@@ -38,10 +38,10 @@ Legend: ✅ done and tested · 🟡 in progress · ⬜ not started · ❌ failin
 | UI | Order tracking timeline (auto-refresh), cancel with confirm | ✅ | browser test: order #6 cancelled |
 | UI | Flagged restaurant text shown as a warning (hidden by default) | ✅ | browser test: Dosa Junction 7 (R007) |
 | UI | Error/loading states, server wake-up notice, conversation restored on reload, responsive (375px drawer) | ✅ | browser test at desktop + 375×812 |
-| Deploy | Neon + Render + Vercel, verified live URLs | 🟡 | render.yaml + docs/DEPLOYMENT.md ready; production-style run tested locally; accounts and live URLs pending |
-| Docs | README, ARCHITECTURE, AI usage log | 🟡 | drafts |
+| Deploy | Neon + Render + Vercel, verified live URLs | ✅ | https://twiggy-genie-delta-neon.vercel.app and https://twiggy-genie-api-e90y.onrender.com: sign-in, suggestions, a voice-mode chat turn, scripts/smoke_api.py (11/11), CORS limited to the website |
+| Docs | README, ARCHITECTURE, AI usage log | 🟡 | complete except the human-review column of the AI usage log for Stages 0-5 |
 | 6 | Eval over 25 intents, real results + verified pricing | ✅ | `eval/run_eval.py`; price from Google's pricing page, 2026-12-26. Intents 26-40 (repeats of the same requests in other cities) not run |
-| 8 | Production smoke + agent scenarios on live URLs; Claude Desktop / Cursor | ⬜ | |
+| 8 | Production smoke + agent scenarios on live URLs; Claude Desktop / Cursor | 🟡 | live: smoke 11/11, scenario `hinglish` 5/5, 8 MCP tools incl. order and cancel, group order. Left: order placed by chat on the live website, eval rerun, Claude Desktop / Cursor |
 
 ## Stage 9: extras (built before deployment at the user's request)
 

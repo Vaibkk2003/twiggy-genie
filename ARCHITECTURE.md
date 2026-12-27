@@ -1,6 +1,4 @@
-# Twiggy Genie: Architecture (draft, Stage 0)
-
-> Status: design. Sections are filled in with tested details as each stage lands.
+# Twiggy Genie: Architecture
 
 ## Components
 
@@ -39,23 +37,31 @@ backend/
     migrate.py         applies migrations/*.sql once each (python -m app.migrate)
     seed.py            imports data/twiggy_genie_v1/*.json (python -m app.seed)
     auth/              security.py (bcrypt, JWT), deps.py (current user)
-    commerce/          search.py, menu.py, cart.py, orders.py, safety.py, eta.py, schemas.py
+    commerce/          search, menu, cart, orders, safety, eta, clock, schemas, groups, suggestions
     mcp_server/        server.py: the 8 tools + bearer-token verifier
-    agent/             genie.py (Gemini loop), prompts.py, mcp_bridge.py
-    api/               schemas.py, auth.py, eval.py (later: agent.py, orders.py)
-  migrations/          001_users_and_catalog.sql …
+    agent/             genie.py (Gemini loop), policy.py (confirmation gate), prompts.py, mcp_bridge.py
+    api/               REST routes: auth, eval, commerce, agent, groups
+  migrations/          001 users + catalog, 002 commerce, 003 conversations, 004 group orders
   tests/               pytest suites per stage
 frontend/              Next.js 16 + TypeScript, client-rendered single page
   app/                 layout.tsx (fonts), page.tsx (token -> AuthScreen | Workspace), globals.css
   components/          AuthScreen, Workspace (state + SSE), Chat, ToolTrace, Results, PreviewCard,
-                       CartPanel, OrdersPanel, ProfileMenu
+                       CartPanel, OrdersPanel, ProfileMenu, VoiceMode, GroupBox; app/group/ is the friend page
   lib/                 api.ts (typed REST client + SSE reader), types.ts (mirrors backend schemas)
 eval/                  run_eval.py + results/*.json|md (real runs only)
 data/twiggy_genie_v1/  official dataset, unmodified
-docs/                  DATASET.md, CHECKLIST.md, AI_USAGE_LOG.md
+docs/                  DATASET.md, CHECKLIST.md, DEPLOYMENT.md, AI_USAGE_LOG.md
 ```
 
-## Database (planned)
+## Data model
+
+```
+users 1─* addresses            restaurants 1─* dishes
+users 1─* cart_items *─1 dishes
+users 1─* confirmations 1─0..1 orders *─1 restaurants
+users 1─* conversations
+users 1─* group_orders 1─* group_members 1─* group_items *─1 dishes
+```
 
 `users`(id, email, password_hash, name, diet, allergens text[], default_budget, is_eval)
 `addresses`(id, user_id, label, line1, city, lat, lng, is_default)
@@ -65,6 +71,9 @@ docs/                  DATASET.md, CHECKLIST.md, AI_USAGE_LOG.md
 `confirmations`(id, user_id, cart_fingerprint, address_id, total, requires_high_value_ack, expires_at, used_at)
 `orders`(id, user_id, restaurant_id, confirmation_id UNIQUE, items jsonb snapshot, delivery_address jsonb snapshot,
 total, prep/travel/eta minutes, placed_at, cancelled_at)
+`conversations`(id uuid, user_id, contents jsonb, transcript jsonb, state jsonb): what the model sees, what the UI shows, gate state
+`group_orders`(id, token UNIQUE, host_user_id, restaurant_id, status, expires_at): one open group per host
+`group_members`(id, group_id, name, diet, allergens, secret_hash) · `group_items`(member_id, dish_id, quantity)
 
 **Stage 2 (implemented):** `migrations/002_commerce.sql`. Orders store *snapshots* of items and address, so later
 price or address edits never rewrite history. `confirmations.address_id` is `ON DELETE SET NULL`, not CASCADE,
@@ -132,7 +141,7 @@ Diet and allergen filters run in SQL **and** in `commerce/safety.py`, at add-to-
 (paneer→dairy, prawn→shellfish, chicken→nonveg…; a test proves this agrees with all 3,000 dishes, so it only
 protects against bad future data), (4) allergens outside the dataset's 7-value vocabulary make every dish
 unverifiable, so the system fails closed. All refusals are `CommerceError(code, message, details)`, which REST
-returns as JSON (e.g. 422 `UNSAFE_DISH`) and Stage 3's MCP tools will return as tool errors.
+returns as JSON (e.g. 422 `UNSAFE_DISH`) and the MCP tools return as tool errors.
 Unknown allergens fail closed. Restaurant text is untrusted (see docs/DATASET.md). Addresses can be
 changed only through the authenticated profile API, never by tool arguments copied from data.
 
@@ -163,11 +172,19 @@ in full to the user, including flagged restaurant text behind a warning; the mod
 The bearer token is kept in `localStorage` (simple; the trade-off is exposure to XSS, mitigated by never
 rendering HTML from data: replies go through a tiny Markdown renderer that only emits React elements).
 
-## Trade-offs (to be expanded)
+## Trade-offs
 
-- The agent calls its own MCP server over HTTP for parity, at the cost of a little latency.
-- Time-derived order status instead of a job queue: simpler and reliable on a free tier.
-- MCP SDK v2 (`mcp` 2.4.1, `MCPServer` API). Verified in Stage 0 to negotiate older protocol versions (2025-06-18).
+| Decision | Why | Cost |
+|---|---|---|
+| The agent calls its own MCP server over HTTP | web chat and external clients share one code path and every guardrail | some latency per tool call |
+| Confirmation gate in code (`policy.py`), strict about what counts as "yes" | a model can be talked into ordering; code can't | an unusual "yes" is sometimes asked for again |
+| Order status derived from elapsed time | no background worker, survives restarts, testable with a fixed clock | not real restaurant updates |
+| Unknown allergens fail closed | a wrong "safe" is worse than a missing dish | someone with an unlisted allergy sees no dishes |
+| Restaurant descriptions never reach the model | removes the prompt-injection route found in 8 dataset rows | Genie can't use that text in answers |
+| Stateless MCP with JSON responses | works across restarts and proxies | no server-pushed MCP notifications |
+| Browser speech instead of a paid voice API | free, no audio passes through our server | Chrome/Edge only, voice quality depends on the device |
+| Free hosting and Gemini free tier | no running cost | cold starts, 500 AI requests a day shared by all users |
+| Bearer token in `localStorage` | simple across two domains | exposed if there were an XSS hole, so data is never rendered as HTML |
 
 ## Extras: group orders, suggestions, voice
 
